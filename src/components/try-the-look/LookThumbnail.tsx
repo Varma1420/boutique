@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { PriceTag } from '@/components/ui';
 import type { TryLookItem } from './lookData';
 
 export interface LookThumbnailProps {
@@ -53,6 +54,7 @@ export function LookThumbnail({ item, isActive, onSelect }: LookThumbnailProps) 
 
       <div className="aotms-try__thumb-footer">
         <span className="aotms-try__thumb-name">{item.name}</span>
+        <PriceTag productId={item.modelImage.id} size="sm" />
       </div>
     </motion.button>
   );

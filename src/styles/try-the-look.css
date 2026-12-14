@@ -129,12 +129,20 @@
 
 /* Dedicated Product Name Label Underneath Photograph Inside Outer Frame */
 .aotms-try__stage-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
   width: 100%;
   margin-top: 10px;
   padding: 0.85rem 1rem;
   background-color: var(--bg-royal-cream);
   border-top: var(--border-gold-subtle);
   text-align: center;
+}
+
+.aotms-try__stage-label-price {
+  margin-top: 2px;
 }
 
 .aotms-try__stage-label-name {
@@ -171,6 +179,10 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.aotms-try__active-price {
+  margin-top: 2px;
 }
 
 .aotms-try__active-title {
@@ -307,8 +319,9 @@
 
 .aotms-try__thumb-footer {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   padding: var(--space-2) var(--space-1) var(--space-1);
 }
 
@@ -331,7 +344,8 @@
 }
 
 .aotms-try__bag-btn,
-.aotms-try__wish-btn {
+.aotms-try__wish-btn,
+.aotms-try__detail-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -366,15 +380,17 @@
   box-shadow: var(--shadow-gold-glow);
 }
 
-.aotms-try__wish-btn {
-  flex: 1 1 160px;
+.aotms-try__wish-btn,
+.aotms-try__detail-btn {
+  flex: 1 1 150px;
   background-color: var(--bg-primary);
   border: var(--border-gold-hairline);
   color: var(--text-heading);
 }
 
 .aotms-try__wish-btn:hover,
-.aotms-try__wish-btn--active {
+.aotms-try__wish-btn--active,
+.aotms-try__detail-btn:hover {
   background-color: var(--bg-champagne);
   border-color: var(--accent-gold);
 }
@@ -386,7 +402,8 @@
   }
 
   .aotms-try__bag-btn,
-  .aotms-try__wish-btn {
+  .aotms-try__wish-btn,
+  .aotms-try__detail-btn {
     flex: 1 1 145px;
     padding: 0.6rem 0.9rem;
   }

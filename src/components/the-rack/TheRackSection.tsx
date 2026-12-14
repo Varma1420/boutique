@@ -3,6 +3,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, Check, ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
+import { PriceTag } from '@/components/ui';
+import { resolveProductPricing } from '@/config/pricing';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { RACK_SAREE_ITEMS, type RackSareeItem } from './rackData';
@@ -414,6 +416,7 @@ export function TheRackSection({
     imageSrc: item.primaryImage.src,
     archiveCode: item.archiveCode,
     sectionHref: '#the-rack',
+    priceInr: resolveProductPricing(item.id).sellingPriceInr,
   });
 
   const centerItemInTrack = (id: string) => {
@@ -564,8 +567,8 @@ export function TheRackSection({
     setQuickViewId(item.id);
   };
 
-  const handleAddToBag = (item: RackSareeItem, sourceEl: HTMLElement | null) => {
-    addToBag(toStoreProduct(item));
+  const handleAddToBag = (item: RackSareeItem, sourceEl: HTMLElement | null, quantity = 1) => {
+    addToBag(toStoreProduct(item), quantity);
     animateThumbnailToBag(sourceEl, item.primaryImage.src);
     setJustAddedId(item.id);
     if (addedTimer.current !== null) {
@@ -793,6 +796,11 @@ export function TheRackSection({
                             <div className="aotms-rack__card-info">
                               <span className="aotms-rack__card-name">{item.name}</span>
                               <span className="aotms-rack__card-tone">{item.colourTone}</span>
+                              <PriceTag
+                                productId={item.id}
+                                size="sm"
+                                className="aotms-rack__card-price"
+                              />
                             </div>
                           </div>
                         </button>

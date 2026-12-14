@@ -308,6 +308,21 @@
   color: var(--text-heading);
 }
 
+.aotms-store-item__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.aotms-store-item__line-total {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  color: #244b3d;
+}
+
 .aotms-store-item__collection {
   font-family: var(--font-sans);
   font-size: var(--text-micro);
@@ -428,6 +443,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.aotms-store-drawer__request-count {
+  font-weight: 600;
+  color: #5c4b2b;
+  text-align: right;
 }
 
 .aotms-store-drawer__notice {

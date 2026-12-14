@@ -213,6 +213,10 @@
   width: 100%;
 }
 
+.aotms-detail__price {
+  margin-top: 2px;
+}
+
 .aotms-detail__divider {
   width: 100%;
   max-width: 240px;

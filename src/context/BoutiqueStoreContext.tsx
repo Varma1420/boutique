@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { resolveProductPricing } from '@/config/pricing';
 
 export interface BoutiqueProduct {
   readonly id: string;
@@ -16,6 +17,7 @@ export interface BoutiqueProduct {
   readonly imageSrc: string;
   readonly archiveCode?: string;
   readonly sectionHref: string;
+  readonly priceInr?: number | null;
 }
 
 export interface BagItem {
@@ -41,7 +43,7 @@ interface BoutiqueStoreValue {
   bag: readonly BagItem[];
   bagCount: number;
   getBagQuantity: (id: string) => number;
-  addToBag: (product: BoutiqueProduct) => void;
+  addToBag: (product: BoutiqueProduct, quantity?: number) => void;
   updateBagQuantity: (id: string, delta: number) => void;
   removeFromBag: (id: string) => void;
   moveWishlistToBag: (product: BoutiqueProduct) => void;
@@ -187,22 +189,26 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
 
   const toggleWishlist = useCallback(
     (product: BoutiqueProduct) => {
+      const normalizedProduct: BoutiqueProduct = {
+        ...product,
+        priceInr: resolveProductPricing(product.id).sellingPriceInr,
+      };
       setWishlist((prev) => {
-        const exists = prev.some((item) => item.id === product.id);
+        const exists = prev.some((item) => item.id === normalizedProduct.id);
         if (exists) {
           showFeedback({
-            text: `Removed ${product.name} from your wishlist.`,
+            text: `Removed ${normalizedProduct.name} from your wishlist.`,
             actionLabel: 'View Wishlist',
             targetDrawer: 'wishlist',
           });
-          return prev.filter((item) => item.id !== product.id);
+          return prev.filter((item) => item.id !== normalizedProduct.id);
         }
         showFeedback({
-          text: `Saved ${product.name} to your wishlist.`,
+          text: `Saved ${normalizedProduct.name} to your wishlist.`,
           actionLabel: 'View Wishlist',
           targetDrawer: 'wishlist',
         });
-        return [product, ...prev];
+        return [normalizedProduct, ...prev];
       });
     },
     [showFeedback],
@@ -227,18 +233,29 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const addToBag = useCallback(
-    (product: BoutiqueProduct) => {
+    (product: BoutiqueProduct, quantity = 1) => {
+      const qtyToAdd = Number.isFinite(quantity) ? Math.max(1, Math.floor(quantity)) : 1;
+      const normalizedProduct: BoutiqueProduct = {
+        ...product,
+        priceInr: resolveProductPricing(product.id).sellingPriceInr,
+      };
+
       setBag((prev) => {
-        const idx = prev.findIndex((entry) => entry.product.id === product.id);
+        const idx = prev.findIndex((entry) => entry.product.id === normalizedProduct.id);
         if (idx >= 0) {
           return prev.map((entry, i) =>
-            i === idx ? { ...entry, quantity: entry.quantity + 1 } : entry,
+            i === idx
+              ? { ...entry, product: normalizedProduct, quantity: entry.quantity + qtyToAdd }
+              : entry,
           );
         }
-        return [{ product, quantity: 1 }, ...prev];
+        return [{ product: normalizedProduct, quantity: qtyToAdd }, ...prev];
       });
       showFeedback({
-        text: `Added ${product.name} to your shopping bag.`,
+        text:
+          qtyToAdd > 1
+            ? `Added ${qtyToAdd} × ${normalizedProduct.name} to your shopping bag.`
+            : `Added ${normalizedProduct.name} to your shopping bag.`,
         actionLabel: 'View Bag',
         targetDrawer: 'bag',
       });

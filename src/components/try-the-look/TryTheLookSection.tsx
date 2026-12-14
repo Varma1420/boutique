@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
-import { GoldDivider } from '@/components/ui';
+import { ProductDetailModal, type ProductDetailModalItem } from '@/components/store';
+import { GoldDivider, PriceTag } from '@/components/ui';
+import { resolveProductPricing } from '@/config/pricing';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { TRY_THE_LOOK_ITEMS } from './lookData';
@@ -19,6 +21,7 @@ const SILK_EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function TryTheLookSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [detailItem, setDetailItem] = useState<ProductDetailModalItem | null>(null);
   const showcaseRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
@@ -31,6 +34,21 @@ export function TryTheLookSection() {
     collection: 'The AOTMS Style Edit',
     imageSrc: activeLook.silkImage.src,
     sectionHref: '#try-the-look',
+    priceInr: resolveProductPricing(activeLook.modelImage.id).sellingPriceInr,
+  };
+
+  const openLookDetail = () => {
+    setDetailItem({
+      id: activeLook.modelImage.id,
+      name: activeLook.name,
+      collection: 'The AOTMS Style Edit',
+      imageSrc: activeLook.modelImage.src,
+      imageWidth: activeLook.modelImage.width,
+      imageHeight: activeLook.modelImage.height,
+      aspectRatio: '2/3',
+      colourTone: activeLook.name,
+      sectionHref: '#try-the-look',
+    });
   };
   const wishlisted = isWishlisted(activeProduct.id);
   const bagQty = getBagQuantity(activeProduct.id);
@@ -160,6 +178,12 @@ export function TryTheLookSection() {
 
               <div className="aotms-try__stage-label" aria-live="polite">
                 <span className="aotms-try__stage-label-name">{activeLook.name}</span>
+                <PriceTag
+                  productId={activeLook.modelImage.id}
+                  size="sm"
+                  align="center"
+                  className="aotms-try__stage-label-price"
+                />
               </div>
             </div>
           </div>
@@ -181,6 +205,11 @@ export function TryTheLookSection() {
                     {activeLook.name}
                   </motion.h3>
                 </AnimatePresence>
+                <PriceTag
+                  productId={activeLook.modelImage.id}
+                  size="md"
+                  className="aotms-try__active-price"
+                />
               </div>
 
               <div className="aotms-try__nav-controls" aria-label="Switch saree look">
@@ -250,10 +279,21 @@ export function TryTheLookSection() {
                 />
                 <span>{wishlisted ? 'Wishlisted' : 'Save to Wishlist'}</span>
               </button>
+
+              <button
+                type="button"
+                className="aotms-try__detail-btn"
+                onClick={openLookDetail}
+              >
+                <span>View Details</span>
+                <ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
       </Container>
+
+      <ProductDetailModal item={detailItem} onClose={() => setDetailItem(null)} />
     </Section>
   );
 }

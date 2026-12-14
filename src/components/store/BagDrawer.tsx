@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Button, PriceTag } from '@/components/ui';
+import { formatInr, resolveProductPricing } from '@/config/pricing';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import '@/styles/store-drawers.css';
 
@@ -26,6 +27,23 @@ export function BagDrawer() {
   const isOpen = activeDrawer === 'bag';
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const summary = bag.reduce(
+    (acc, { product, quantity }) => {
+      const resolved = resolveProductPricing(product.id);
+      if (resolved.isPriced && resolved.sellingPriceInr !== null) {
+        acc.pricedSubtotal += resolved.sellingPriceInr * quantity;
+        acc.pricedItemCount += quantity;
+      } else {
+        acc.unpricedItemCount += quantity;
+      }
+      return acc;
+    },
+    { pricedSubtotal: 0, pricedItemCount: 0, unpricedItemCount: 0 },
+  );
+
+  const confirmedSubtotalLabel =
+    summary.pricedItemCount > 0 ? formatInr(summary.pricedSubtotal) : 'Price on Request';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -132,67 +150,80 @@ export function BagDrawer() {
                 </div>
               ) : (
                 <ul className="aotms-store-list">
-                  {bag.map(({ product, quantity }) => (
-                    <li key={product.id} className="aotms-store-item">
-                      <a
-                        href={product.sectionHref}
-                        className="aotms-store-item__media"
-                        onClick={closeDrawer}
-                      >
-                        <img
-                          src={product.imageSrc}
-                          alt={product.name}
-                          className="aotms-store-item__img"
-                        />
-                      </a>
+                  {bag.map(({ product, quantity }) => {
+                    const resolved = resolveProductPricing(product.id);
+                    const unitPrice = resolved.sellingPriceInr;
 
-                      <div className="aotms-store-item__info">
-                        <div>
-                          <span className="aotms-store-item__collection">
-                            {product.collection}
-                            {product.archiveCode ? ` — ${product.archiveCode}` : ''}
-                          </span>
-                          <h3 className="aotms-store-item__name">{product.name}</h3>
-                        </div>
+                    return (
+                      <li key={product.id} className="aotms-store-item">
+                        <a
+                          href={product.sectionHref}
+                          className="aotms-store-item__media"
+                          onClick={closeDrawer}
+                        >
+                          <img
+                            src={product.imageSrc}
+                            alt={product.name}
+                            className="aotms-store-item__img"
+                          />
+                        </a>
 
-                        <div className="aotms-store-item__controls">
-                          <div
-                            className="aotms-qty"
-                            role="group"
-                            aria-label={`Quantity for ${product.name}`}
-                          >
-                            <button
-                              type="button"
-                              className="aotms-qty__btn"
-                              aria-label={`Decrease quantity of ${product.name}`}
-                              onClick={() => updateBagQuantity(product.id, -1)}
-                            >
-                              <Minus size={13} strokeWidth={1.7} aria-hidden="true" />
-                            </button>
-                            <span className="aotms-qty__val">{quantity}</span>
-                            <button
-                              type="button"
-                              className="aotms-qty__btn"
-                              aria-label={`Increase quantity of ${product.name}`}
-                              onClick={() => updateBagQuantity(product.id, 1)}
-                            >
-                              <Plus size={13} strokeWidth={1.7} aria-hidden="true" />
-                            </button>
+                        <div className="aotms-store-item__info">
+                          <div>
+                            <span className="aotms-store-item__collection">
+                              {product.collection}
+                              {product.archiveCode ? ` — ${product.archiveCode}` : ''}
+                            </span>
+                            <h3 className="aotms-store-item__name">{product.name}</h3>
+                            <div className="aotms-store-item__price-row">
+                              <PriceTag productId={product.id} size="sm" />
+                              {unitPrice !== null && (
+                                <span className="aotms-store-item__line-total">
+                                  Line Total: {formatInr(unitPrice * quantity)}
+                                </span>
+                              )}
+                            </div>
                           </div>
 
-                          <button
-                            type="button"
-                            className="aotms-store-item__remove-btn"
-                            aria-label={`Remove ${product.name} from bag`}
-                            onClick={() => removeFromBag(product.id)}
-                          >
-                            <Trash2 size={13} strokeWidth={1.6} aria-hidden="true" />
-                            <span>Remove</span>
-                          </button>
+                          <div className="aotms-store-item__controls">
+                            <div
+                              className="aotms-qty"
+                              role="group"
+                              aria-label={`Quantity for ${product.name}`}
+                            >
+                              <button
+                                type="button"
+                                className="aotms-qty__btn"
+                                aria-label={`Decrease quantity of ${product.name}`}
+                                onClick={() => updateBagQuantity(product.id, -1)}
+                              >
+                                <Minus size={13} strokeWidth={1.7} aria-hidden="true" />
+                              </button>
+                              <span className="aotms-qty__val">{quantity}</span>
+                              <button
+                                type="button"
+                                className="aotms-qty__btn"
+                                aria-label={`Increase quantity of ${product.name}`}
+                                onClick={() => updateBagQuantity(product.id, 1)}
+                              >
+                                <Plus size={13} strokeWidth={1.7} aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              className="aotms-store-item__remove-btn"
+                              aria-label={`Remove ${product.name} from bag`}
+                              onClick={() => removeFromBag(product.id)}
+                            >
+                              <Trash2 size={13} strokeWidth={1.6} aria-hidden="true" />
+                              <span>Remove</span>
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -206,11 +237,20 @@ export function BagDrawer() {
                   </span>
                 </div>
 
-                <div className="aotms-store-drawer__notice">
-                  <p className="type-caption">
-                    Online checkout and pricing are not yet active. Your selected pieces remain saved here while you browse the boutique.
-                  </p>
+                <div className="aotms-store-drawer__summary-row">
+                  <span className="type-eyebrow">Confirmed Subtotal</span>
+                  <span className="type-h4">{confirmedSubtotalLabel}</span>
                 </div>
+
+                {summary.unpricedItemCount > 0 && (
+                  <div className="aotms-store-drawer__summary-row">
+                    <span className="type-eyebrow">Price on Request</span>
+                    <span className="type-caption aotms-store-drawer__request-count">
+                      {summary.unpricedItemCount}{' '}
+                      {summary.unpricedItemCount === 1 ? 'Piece' : 'Pieces'} awaiting confirmation
+                    </span>
+                  </div>
+                )}
 
                 <Button
                   variant="gold"

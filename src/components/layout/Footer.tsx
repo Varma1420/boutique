@@ -171,13 +171,13 @@ export function Footer() {
             <div ref={wordmarkInnerRef} className="aotms-footer-wordmark__inner">
               <svg
                 className="aotms-footer-wordmark__svg"
-                viewBox="0 0 1200 250"
+                viewBox="0 0 1200 212"
                 role="presentation"
                 focusable="false"
               >
                 <defs>
                   <mask id={maskId}>
-                    <rect width="1200" height="250" fill="#000000" />
+                    <rect width="1200" height="212" fill="#000000" />
                     <text
                       x="600"
                       y="196"
@@ -199,7 +199,7 @@ export function Footer() {
                 </defs>
 
                 <g mask={`url(#${maskId})`}>
-                  <rect width="1200" height="250" fill="#123C34" />
+                  <rect width="1200" height="212" fill="#123C34" />
                   <g className="aotms-footer-wordmark__images">
                     {WORDMARK_VISUALS.map((asset, index) => (
                       <g
@@ -210,15 +210,15 @@ export function Footer() {
                         <image
                           href={asset.src}
                           x="-70"
-                          y="-35"
+                          y="-45"
                           width="1340"
-                          height="320"
+                          height="302"
                           preserveAspectRatio="xMidYMid slice"
                         />
                       </g>
                     ))}
                   </g>
-                  <rect width="1200" height="250" fill={`url(#${sheenId})`} />
+                  <rect width="1200" height="212" fill={`url(#${sheenId})`} />
                 </g>
 
                 <text

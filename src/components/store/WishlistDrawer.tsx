@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, ShoppingBag, Trash2, X } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Button, PriceTag } from '@/components/ui';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import '@/styles/store-drawers.css';
 
@@ -132,6 +132,9 @@ export function WishlistDrawer() {
                             {item.archiveCode ? ` — ${item.archiveCode}` : ''}
                           </span>
                           <h3 className="aotms-store-item__name">{item.name}</h3>
+                          <div className="aotms-store-item__price-row">
+                            <PriceTag productId={item.id} size="sm" />
+                          </div>
                         </div>
 
                         <div className="aotms-store-item__controls">

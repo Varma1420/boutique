@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
-import { GoldDivider } from '@/components/ui';
+import { ProductDetailModal, type ProductDetailModalItem } from '@/components/store';
+import { GoldDivider, PriceTag } from '@/components/ui';
+import { resolveProductPricing } from '@/config/pricing';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { BRIDAL_ITEMS } from './bridalData';
@@ -18,6 +20,7 @@ const SILK_EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function BridalSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [detailItem, setDetailItem] = useState<ProductDetailModalItem | null>(null);
   const showcaseRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -31,6 +34,21 @@ export function BridalSection() {
     collection: 'The Bridal Edit',
     imageSrc: activeBridal.image.src,
     sectionHref: '#bridal',
+    priceInr: resolveProductPricing(activeBridal.image.id).sellingPriceInr,
+  };
+
+  const openBridalDetail = () => {
+    setDetailItem({
+      id: activeBridal.image.id,
+      name: activeBridal.name,
+      collection: 'The Bridal Edit',
+      imageSrc: activeBridal.image.src,
+      imageWidth: activeBridal.image.width,
+      imageHeight: activeBridal.image.height,
+      aspectRatio: '2/3',
+      colourTone: activeBridal.name,
+      sectionHref: '#bridal',
+    });
   };
   const wishlisted = isWishlisted(activeProduct.id);
   const bagQty = getBagQuantity(activeProduct.id);
@@ -183,6 +201,12 @@ export function BridalSection() {
 
               <div className="aotms-bridal__stage-label" aria-live="polite">
                 <span className="aotms-bridal__stage-label-name">{activeBridal.name}</span>
+                <PriceTag
+                  productId={activeBridal.image.id}
+                  size="sm"
+                  align="center"
+                  className="aotms-bridal__stage-label-price"
+                />
               </div>
             </div>
           </div>
@@ -204,6 +228,11 @@ export function BridalSection() {
                     {activeBridal.name}
                   </motion.h3>
                 </AnimatePresence>
+                <PriceTag
+                  productId={activeBridal.image.id}
+                  size="md"
+                  className="aotms-bridal__active-price"
+                />
               </div>
 
               <div className="aotms-bridal__nav-controls" aria-label="Switch bridal saree">
@@ -274,6 +303,7 @@ export function BridalSection() {
 
                       <div className="aotms-bridal__thumb-footer">
                         <span className="aotms-bridal__thumb-name">{item.name}</span>
+                        <PriceTag productId={item.image.id} size="sm" />
                       </div>
                     </motion.button>
                   );
@@ -311,10 +341,21 @@ export function BridalSection() {
                 />
                 <span>{wishlisted ? 'Wishlisted' : 'Save to Wishlist'}</span>
               </button>
+
+              <button
+                type="button"
+                className="aotms-bridal__detail-btn"
+                onClick={openBridalDetail}
+              >
+                <span>View Details</span>
+                <ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
       </Container>
+
+      <ProductDetailModal item={detailItem} onClose={() => setDetailItem(null)} />
     </Section>
   );
 }

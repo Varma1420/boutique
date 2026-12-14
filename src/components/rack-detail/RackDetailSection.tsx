@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, Heart, ShoppingBag, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUp, Heart, Minus, Plus, ShoppingBag, ZoomIn, ZoomOut } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
-import { Button, GoldDivider } from '@/components/ui';
+import { Button, GoldDivider, PriceTag } from '@/components/ui';
 import type { RackSareeItem } from '@/components/the-rack';
+import { resolveProductPricing } from '@/config/pricing';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import '@/styles/rack-detail.css';
@@ -31,10 +32,12 @@ export function RackDetailSection({
 }: RackDetailSectionProps) {
   const [activeViewIndex, setActiveViewIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const sectionRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
 
+  const resolvedPricing = resolveProductPricing(selectedItem.id);
   const detailProduct = {
     id: selectedItem.id,
     name: selectedItem.name,
@@ -42,6 +45,7 @@ export function RackDetailSection({
     imageSrc: selectedItem.primaryImage.src,
     archiveCode: selectedItem.archiveCode,
     sectionHref: '#rack-detail',
+    priceInr: resolvedPricing.sellingPriceInr,
   };
   const wishlisted = isWishlisted(selectedItem.id);
   const bagQty = getBagQuantity(selectedItem.id);
@@ -49,6 +53,7 @@ export function RackDetailSection({
   useEffect(() => {
     setActiveViewIndex(0);
     setIsZoomed(false);
+    setQuantity(1);
   }, [selectedItem.id]);
 
   useEffect(() => {
@@ -210,6 +215,11 @@ export function RackDetailSection({
                   {selectedItem.name}
                 </motion.h2>
               </AnimatePresence>
+              <PriceTag
+                productId={selectedItem.id}
+                size="lg"
+                className="aotms-detail__price"
+              />
             </div>
 
             <div className="aotms-detail__divider">
@@ -239,6 +249,14 @@ export function RackDetailSection({
                     : `${selectedItem.gallery.length} Showroom Views`}
                 </dd>
               </div>
+              {resolvedPricing.availabilityLabel && (
+                <div className="aotms-detail__spec-row">
+                  <dt className="aotms-detail__spec-label">Availability</dt>
+                  <dd className="aotms-detail__spec-value">
+                    {resolvedPricing.availabilityLabel}
+                  </dd>
+                </div>
+              )}
             </dl>
 
             <div className="aotms-detail__note">
@@ -273,6 +291,34 @@ export function RackDetailSection({
               </div>
             </div>
 
+            <div className="aotms-qty-row">
+              <span className="aotms-qty-row__label">Quantity</span>
+              <div
+                className="aotms-qty-picker"
+                role="group"
+                aria-label={`Select quantity for ${selectedItem.name}`}
+              >
+                <button
+                  type="button"
+                  className="aotms-qty-picker__btn"
+                  aria-label="Decrease quantity"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                >
+                  <Minus size={14} strokeWidth={1.7} aria-hidden="true" />
+                </button>
+                <span className="aotms-qty-picker__val">{quantity}</span>
+                <button
+                  type="button"
+                  className="aotms-qty-picker__btn"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity((prev) => prev + 1)}
+                >
+                  <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
             <div className="aotms-detail__actions">
               <Button
                 variant="gold"
@@ -280,9 +326,9 @@ export function RackDetailSection({
                 className="aotms-detail__cta-curve"
                 icon={<ShoppingBag size={16} strokeWidth={1.6} />}
                 iconPosition="left"
-                onClick={() => addToBag(detailProduct)}
+                onClick={() => addToBag(detailProduct, quantity)}
               >
-                {bagQty > 0 ? `Add Another (${bagQty} in Bag)` : 'Add to Bag'}
+                {bagQty > 0 ? `Add ${quantity} (${bagQty} in Bag)` : 'Add to Bag'}
               </Button>
 
               <Button

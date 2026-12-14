@@ -341,6 +341,10 @@
   color: #7d5d2c;
 }
 
+.aotms-rack__card-price {
+  margin-top: 4px;
+}
+
 .aotms-rack__wish-btn {
   position: absolute;
   top: 14px;

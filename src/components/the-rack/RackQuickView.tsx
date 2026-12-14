@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowDownRight, Check, Heart, ShoppingBag, X } from 'lucide-react';
-import { GoldDivider } from '@/components/ui';
+import { ArrowDownRight, Check, Heart, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { GoldDivider, PriceTag } from '@/components/ui';
+import { resolveProductPricing } from '@/config/pricing';
 import type { RackSareeItem } from './rackData';
 
 const SILK_EASE = [0.22, 1, 0.36, 1] as const;
@@ -9,7 +10,7 @@ const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 export interface RackQuickViewProps {
   item: RackSareeItem | null;
   onClose: () => void;
-  onAddToBag: (item: RackSareeItem, sourceEl: HTMLElement | null) => void;
+  onAddToBag: (item: RackSareeItem, sourceEl: HTMLElement | null, quantity?: number) => void;
   onToggleWishlist: (item: RackSareeItem) => void;
   onInspectDetail: (id: string) => void;
   isWishlisted: boolean;
@@ -32,9 +33,15 @@ export function RackQuickView({
   bagQty,
   justAdded,
 }: RackQuickViewProps) {
+  const [quantity, setQuantity] = useState(1);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const availabilityLabel = item ? resolveProductPricing(item.id).availabilityLabel : null;
+
+  useEffect(() => {
+    setQuantity(1);
+  }, [item?.id]);
 
   useEffect(() => {
     if (!item) return;
@@ -108,6 +115,8 @@ export function RackQuickView({
                   {item.name}
                 </h3>
 
+                <PriceTag productId={item.id} size="lg" />
+
                 <div className="aotms-rack-qv__divider">
                   <GoldDivider variant="ornament" align="left" />
                 </div>
@@ -127,7 +136,41 @@ export function RackQuickView({
                       {item.gallery[0]?.label ?? 'Showroom Drape View'}
                     </dd>
                   </div>
+                  {availabilityLabel && (
+                    <div className="aotms-rack-qv__spec-row">
+                      <dt className="aotms-rack-qv__spec-label">Availability</dt>
+                      <dd className="aotms-rack-qv__spec-val">{availabilityLabel}</dd>
+                    </div>
+                  )}
                 </dl>
+
+                <div className="aotms-qty-row">
+                  <span className="aotms-qty-row__label">Quantity</span>
+                  <div
+                    className="aotms-qty-picker"
+                    role="group"
+                    aria-label={`Select quantity for ${item.name}`}
+                  >
+                    <button
+                      type="button"
+                      className="aotms-qty-picker__btn"
+                      aria-label="Decrease quantity"
+                      disabled={quantity <= 1}
+                      onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                    >
+                      <Minus size={14} strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                    <span className="aotms-qty-picker__val">{quantity}</span>
+                    <button
+                      type="button"
+                      className="aotms-qty-picker__btn"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity((prev) => prev + 1)}
+                    >
+                      <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
 
                 <div className="aotms-rack-qv__actions">
                   <button
@@ -138,7 +181,7 @@ export function RackQuickView({
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    onClick={() => onAddToBag(item, mediaRef.current)}
+                    onClick={() => onAddToBag(item, mediaRef.current, quantity)}
                   >
                     {justAdded ? (
                       <Check size={15} strokeWidth={1.8} aria-hidden="true" />
@@ -149,7 +192,7 @@ export function RackQuickView({
                       {justAdded
                         ? 'Added to Bag'
                         : bagQty > 0
-                          ? `Add Another (${bagQty} in Bag)`
+                          ? `Add ${quantity} (${bagQty} in Bag)`
                           : 'Add to Bag'}
                     </span>
                   </button>
