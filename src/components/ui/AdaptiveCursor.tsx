@@ -66,6 +66,13 @@ const DEFAULT_CLICK_STYLE: ClickSurfaceStyle = {
   shadow: '0 8px 22px -6px rgba(41, 37, 31, 0.22), 0 0 12px rgba(197, 163, 77, 0.24)',
 };
 
+const LENS_ZOOM = 1.6;
+const LENS_HALF = 48; // Matches 96px x 96px centered .aotms-cursor__lens
+const MIRROR_SCROLL_SELECTOR =
+  '.aotms-rack__track, .aotms-pick__viewport, .aotms-reels__track, .aotms-store-drawer__body, .aotms-drawer';
+const MIRROR_SOURCE_DIALOG_SELECTOR =
+  '.aotms-store-drawer, .aotms-drawer, .aotms-prod-modal__dialog, .aotms-rack-qv__dialog, .aotms-lightbox__dialog';
+
 function clampChannel(v: number): number {
   return Math.round(Math.min(255, Math.max(0, v)));
 }
@@ -342,6 +349,103 @@ function sampleEffectiveBackground(target: Element | null): RgbColor {
   return compositeOver(accum, ROOT_IVORY);
 }
 
+function isMagnifierMode(mode: CursorMode): boolean {
+  return mode === 'view' || mode === 'default';
+}
+
+function resolveMirrorSource(target: Element | null): Element | null {
+  if (!target) return document.querySelector('main');
+
+  const dialogEl = target.closest(MIRROR_SOURCE_DIALOG_SELECTOR);
+  if (dialogEl) return dialogEl;
+
+  const navEl = target.closest('.aotms-navbar');
+  if (navEl) return navEl;
+
+  const pinWrapEl = target.closest('.aotms-pick__pin-wrap');
+  if (pinWrapEl) return pinWrapEl;
+
+  const sectionEl = target.closest('section, footer');
+  if (sectionEl) return sectionEl;
+
+  return document.querySelector('main');
+}
+
+function collectScrollablePairs(
+  sourceRoot: Element,
+  cloneRoot: Element,
+): Array<[Element, Element]> {
+  const origList = Array.from(sourceRoot.querySelectorAll(MIRROR_SCROLL_SELECTOR));
+  const cloneList = Array.from(cloneRoot.querySelectorAll(MIRROR_SCROLL_SELECTOR));
+  const count = Math.min(origList.length, cloneList.length);
+  const pairs: Array<[Element, Element]> = [];
+
+  for (let i = 0; i < count; i++) {
+    const origEl = origList[i];
+    const cloneEl = cloneList[i];
+    cloneEl.scrollLeft = origEl.scrollLeft;
+    cloneEl.scrollTop = origEl.scrollTop;
+    pairs.push([origEl, cloneEl]);
+  }
+
+  return pairs;
+}
+
+function buildSanitizedClone(source: Element): {
+  cloneEl: HTMLElement;
+  scrollPairs: Array<[Element, Element]>;
+} {
+  const rect = source.getBoundingClientRect();
+  const cloneEl = source.cloneNode(true) as HTMLElement;
+
+  if (source.tagName === 'SECTION') {
+    cloneEl.querySelectorAll('[role="dialog"]').forEach((dialog) => {
+      dialog.remove();
+    });
+  }
+
+  if (cloneEl.hasAttribute('id')) {
+    cloneEl.removeAttribute('id');
+  }
+  cloneEl.querySelectorAll('[id]').forEach((node) => {
+    node.removeAttribute('id');
+  });
+
+  cloneEl
+    .querySelectorAll('a, button, input, select, textarea, [tabindex]')
+    .forEach((node) => {
+      node.setAttribute('tabindex', '-1');
+    });
+
+  cloneEl.setAttribute('aria-hidden', 'true');
+
+  if (source.classList.contains('aotms-pick__pin-wrap')) {
+    const parentSection = source.closest('section');
+    if (parentSection) {
+      const sectionStyle = window.getComputedStyle(parentSection);
+      cloneEl.style.backgroundColor = sectionStyle.backgroundColor;
+      cloneEl.style.backgroundImage = sectionStyle.backgroundImage;
+    }
+  }
+
+  cloneEl.style.position = 'relative';
+  cloneEl.style.top = '0';
+  cloneEl.style.left = '0';
+  cloneEl.style.right = 'auto';
+  cloneEl.style.bottom = 'auto';
+  cloneEl.style.margin = '0';
+  cloneEl.style.transform = 'none';
+  cloneEl.style.maxWidth = 'none';
+  cloneEl.style.minWidth = '0';
+  cloneEl.style.pointerEvents = 'none';
+  cloneEl.style.boxSizing = 'border-box';
+  cloneEl.style.width = `${rect.width.toFixed(2)}px`;
+  cloneEl.style.height = `${rect.height.toFixed(2)}px`;
+
+  const scrollPairs = collectScrollablePairs(source, cloneEl);
+  return { cloneEl, scrollPairs };
+}
+
 function isDraggableHorizontalContainer(el: Element): boolean {
   if (el.classList.contains('aotms-reels__track')) {
     return el.scrollWidth > el.clientWidth + 4;
@@ -404,6 +508,7 @@ export function AdaptiveCursor() {
   const rootRef = useRef<HTMLDivElement>(null);
   const ringPosRef = useRef<HTMLDivElement>(null);
   const dotPosRef = useRef<HTMLDivElement>(null);
+  const mirrorHostRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const rippleLayerRef = useRef<HTMLDivElement>(null);
 
@@ -439,9 +544,147 @@ export function AdaptiveCursor() {
     let currentClickKey = DEFAULT_CLICK_STYLE.key;
     let pendingClickStyle: ClickSurfaceStyle = DEFAULT_CLICK_STYLE;
     let currentMode: CursorMode = 'default';
+    let mirrorSourceEl: Element | null = null;
+    let mirrorCloneEl: HTMLElement | null = null;
+    let mirrorScrollPairs: Array<[Element, Element]> = [];
+    let mirrorObserver: MutationObserver | null = null;
+    let mirrorRefreshTimer: number | null = null;
+    let resizeTimer: number | null = null;
+    let lensActive = false;
 
     const setRootAttr = (name: string, value: string) => {
       rootRef.current?.setAttribute(name, value);
+    };
+
+    const setLensActive = (active: boolean) => {
+      if (active !== lensActive) {
+        lensActive = active;
+        setRootAttr('data-lens', active ? 'true' : 'false');
+      }
+    };
+
+    const clearMirrorRefreshTimer = () => {
+      if (mirrorRefreshTimer !== null) {
+        window.clearTimeout(mirrorRefreshTimer);
+        mirrorRefreshTimer = null;
+      }
+    };
+
+    const disconnectMirrorObserver = () => {
+      if (mirrorObserver) {
+        mirrorObserver.disconnect();
+        mirrorObserver = null;
+      }
+    };
+
+    const clearMirror = () => {
+      clearMirrorRefreshTimer();
+      disconnectMirrorObserver();
+      mirrorSourceEl = null;
+      mirrorCloneEl = null;
+      mirrorScrollPairs = [];
+      if (mirrorHostRef.current) {
+        mirrorHostRef.current.replaceChildren();
+      }
+      setLensActive(false);
+    };
+
+    const syncMirrorTransform = () => {
+      const hostEl = mirrorHostRef.current;
+      if (
+        !isMagnifierMode(currentMode) ||
+        !mirrorSourceEl ||
+        !mirrorCloneEl ||
+        !hostEl ||
+        !mirrorSourceEl.isConnected
+      ) {
+        setLensActive(false);
+        return;
+      }
+
+      for (const [origEl, cloneNode] of mirrorScrollPairs) {
+        if (cloneNode.scrollLeft !== origEl.scrollLeft) {
+          cloneNode.scrollLeft = origEl.scrollLeft;
+        }
+        if (cloneNode.scrollTop !== origEl.scrollTop) {
+          cloneNode.scrollTop = origEl.scrollTop;
+        }
+      }
+
+      if (mirrorSourceEl.classList.contains('aotms-pick__pin-wrap')) {
+        const origRail = mirrorSourceEl.querySelector<HTMLElement>('.aotms-pick__rail');
+        const cloneRail = mirrorCloneEl.querySelector<HTMLElement>('.aotms-pick__rail');
+        if (origRail && cloneRail && cloneRail.style.transform !== origRail.style.transform) {
+          cloneRail.style.transform = origRail.style.transform;
+        }
+      }
+
+      const srcRect = mirrorSourceEl.getBoundingClientRect();
+      if (srcRect.width < 1 || srcRect.height < 1) {
+        setLensActive(false);
+        return;
+      }
+
+      const curW = parseFloat(mirrorCloneEl.style.width) || 0;
+      const curH = parseFloat(mirrorCloneEl.style.height) || 0;
+      if (Math.abs(curW - srcRect.width) > 0.5) {
+        mirrorCloneEl.style.width = `${srcRect.width.toFixed(2)}px`;
+      }
+      if (Math.abs(curH - srcRect.height) > 0.5) {
+        mirrorCloneEl.style.height = `${srcRect.height.toFixed(2)}px`;
+      }
+
+      const tx = LENS_HALF - (ringX - srcRect.left) * LENS_ZOOM;
+      const ty = LENS_HALF - (ringY - srcRect.top) * LENS_ZOOM;
+      hostEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${LENS_ZOOM})`;
+      setLensActive(true);
+    };
+
+    const rebuildMirrorClone = (source: Element) => {
+      const hostEl = mirrorHostRef.current;
+      if (!hostEl) return;
+
+      clearMirrorRefreshTimer();
+      disconnectMirrorObserver();
+
+      const { cloneEl, scrollPairs } = buildSanitizedClone(source);
+      hostEl.replaceChildren(cloneEl);
+      mirrorSourceEl = source;
+      mirrorCloneEl = cloneEl;
+      mirrorScrollPairs = scrollPairs;
+
+      mirrorObserver = new MutationObserver(() => {
+        if (
+          !enabled ||
+          !visible ||
+          !isMagnifierMode(currentMode) ||
+          mirrorSourceEl !== source ||
+          !source.isConnected
+        ) {
+          return;
+        }
+        clearMirrorRefreshTimer();
+        mirrorRefreshTimer = window.setTimeout(() => {
+          mirrorRefreshTimer = null;
+          if (
+            enabled &&
+            visible &&
+            isMagnifierMode(currentMode) &&
+            mirrorSourceEl === source &&
+            source.isConnected
+          ) {
+            rebuildMirrorClone(source);
+            syncMirrorTransform();
+          }
+        }, 120);
+      });
+
+      mirrorObserver.observe(source, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'src'],
+      });
     };
 
     const writeClickCssVars = (style: ClickSurfaceStyle) => {
@@ -547,6 +790,9 @@ export function AdaptiveCursor() {
       if (dotPosRef.current) {
         dotPosRef.current.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0)`;
       }
+      if (isMagnifierMode(currentMode) && mirrorSourceEl && mirrorCloneEl) {
+        syncMirrorTransform();
+      }
     };
 
     const tick = (now: number) => {
@@ -601,6 +847,21 @@ export function AdaptiveCursor() {
       const ctx = resolveCursorContext(target, activeDrag);
       setMode(ctx.mode, ctx.label);
 
+      if (isMagnifierMode(ctx.mode)) {
+        const nextSource = resolveMirrorSource(target);
+        if (nextSource) {
+          if (nextSource !== mirrorSourceEl || !mirrorCloneEl) {
+            rebuildMirrorClone(nextSource);
+          }
+          syncMirrorTransform();
+        } else {
+          setLensActive(false);
+        }
+      } else {
+        setLensActive(false);
+        clearMirrorRefreshTimer();
+      }
+
       const elementChanged = target !== lastSampledElement;
       if (elementChanged && ctx.mode === 'click') {
         clearHoverResampleTimer();
@@ -644,9 +905,14 @@ export function AdaptiveCursor() {
       visible = false;
       activeDrag = false;
       dragOrigin = null;
+      clearMirror();
       stopLoop();
       clearHoverResampleTimer();
       clearPostInteractionTimers();
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
       if (scrollRafId !== null) {
         window.cancelAnimationFrame(scrollRafId);
         scrollRafId = null;
@@ -785,8 +1051,33 @@ export function AdaptiveCursor() {
         scrollRafId = null;
         if (enabled && visible) {
           sampleAtPoint(mouseX, mouseY, false);
+          if (isMagnifierMode(currentMode)) {
+            syncMirrorTransform();
+          }
         }
       });
+    };
+
+    const handleResize = () => {
+      if (!enabled || !visible || !isMagnifierMode(currentMode) || !mirrorSourceEl) {
+        return;
+      }
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+      }
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (
+          enabled &&
+          visible &&
+          isMagnifierMode(currentMode) &&
+          mirrorSourceEl &&
+          mirrorSourceEl.isConnected
+        ) {
+          rebuildMirrorClone(mirrorSourceEl);
+          syncMirrorTransform();
+        }
+      }, 150);
     };
 
     const handleTouchStart = () => {
@@ -798,6 +1089,7 @@ export function AdaptiveCursor() {
     setRootAttr('data-tone', currentTone);
     setRootAttr('data-mode', currentMode);
     setRootAttr('data-visible', 'false');
+    setRootAttr('data-lens', 'false');
 
     finePointerQuery.addEventListener('change', evaluateCapability);
     reducedMotionQuery.addEventListener('change', evaluateCapability);
@@ -808,7 +1100,8 @@ export function AdaptiveCursor() {
     window.addEventListener('click', handleClick, { passive: true });
     window.addEventListener('keydown', handleKeyDown, { passive: true });
     window.addEventListener('blur', hideCursor);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     document.addEventListener('mouseleave', hideCursor);
 
@@ -823,7 +1116,8 @@ export function AdaptiveCursor() {
       window.removeEventListener('click', handleClick);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('blur', hideCursor);
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('touchstart', handleTouchStart);
       document.removeEventListener('mouseleave', hideCursor);
     };
@@ -837,11 +1131,16 @@ export function AdaptiveCursor() {
       data-mode="default"
       data-visible="false"
       data-pressed="false"
+      data-lens="false"
       aria-hidden="true"
     >
       <div ref={rippleLayerRef} className="aotms-cursor__ripples" />
       <div ref={ringPosRef} className="aotms-cursor__ring-pos">
         <div className="aotms-cursor__ring">
+          <div className="aotms-cursor__lens" aria-hidden="true">
+            <div ref={mirrorHostRef} className="aotms-cursor__mirror-host" />
+          </div>
+          <div className="aotms-cursor__glass-sheen" aria-hidden="true" />
           <span ref={labelRef} className="aotms-cursor__label" />
         </div>
       </div>

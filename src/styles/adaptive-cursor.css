@@ -96,6 +96,8 @@
 
 /* Outer Trailing Ring */
 .aotms-cursor__ring {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,20 +120,83 @@
 
 /* Context-Sensitive Modes */
 .aotms-cursor[data-mode='view'] .aotms-cursor__ring {
-  width: 66px;
-  height: 66px;
+  width: 84px;
+  height: 84px;
   background: transparent;
   background-color: transparent;
-  border: 1px solid rgba(226, 208, 164, 0.72);
-  box-shadow: none;
+  border: 1px solid rgba(226, 208, 164, 0.78);
+  box-shadow:
+    0 10px 26px -10px rgba(20, 18, 15, 0.28),
+    inset 0 1px 1.5px rgba(255, 254, 250, 0.48),
+    inset 0 -1px 2px rgba(197, 163, 77, 0.22);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   mix-blend-mode: normal;
 }
 
+.aotms-cursor__lens {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background-color: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aotms-cursor__mirror-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  text-align: left;
+  will-change: transform;
+}
+
+.aotms-cursor__glass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 30% 22%,
+    rgba(255, 254, 250, 0.22) 0%,
+    rgba(255, 254, 250, 0.04) 24%,
+    transparent 50%,
+    transparent 86%,
+    rgba(243, 235, 221, 0.14) 100%
+  );
+  transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aotms-cursor[data-mode='view'][data-lens='true'] .aotms-cursor__lens,
+.aotms-cursor[data-mode='view'][data-lens='true'] .aotms-cursor__glass-sheen,
+.aotms-cursor[data-mode='default'][data-lens='true'] .aotms-cursor__lens,
+.aotms-cursor[data-mode='default'][data-lens='true'] .aotms-cursor__glass-sheen {
+  opacity: 1;
+}
+
+.aotms-cursor[data-mode='click'] .aotms-cursor__lens,
+.aotms-cursor[data-mode='click'] .aotms-cursor__glass-sheen,
+.aotms-cursor[data-mode='drag'] .aotms-cursor__lens,
+.aotms-cursor[data-mode='drag'] .aotms-cursor__glass-sheen,
+.aotms-cursor[data-mode='hidden'] .aotms-cursor__lens,
+.aotms-cursor[data-mode='hidden'] .aotms-cursor__glass-sheen {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
 .aotms-cursor[data-mode='view'] .aotms-cursor__label {
   color: #000000;
   font-weight: 600;
+  text-shadow: 0 0 4px rgba(255, 254, 250, 0.25);
 }
 
 .aotms-cursor[data-mode='drag'] .aotms-cursor__ring {
@@ -162,6 +227,8 @@
 
 /* Micro Context Label */
 .aotms-cursor__label {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-sans);
   font-size: 0.5625rem;
   font-weight: 600;
