@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
 import { GoldDivider } from '@/components/ui';
+import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { BRIDAL_ITEMS } from './bridalData';
 import '@/styles/bridal.css';
@@ -20,9 +21,19 @@ export function BridalSection() {
   const showcaseRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
 
   const total = BRIDAL_ITEMS.length;
   const activeBridal = BRIDAL_ITEMS[activeIndex];
+  const activeProduct = {
+    id: activeBridal.image.id,
+    name: activeBridal.name,
+    collection: 'The Bridal Edit',
+    imageSrc: activeBridal.image.src,
+    sectionHref: '#bridal',
+  };
+  const wishlisted = isWishlisted(activeProduct.id);
+  const bagQty = getBagQuantity(activeProduct.id);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -122,7 +133,7 @@ export function BridalSection() {
               A Celebration of <span className="aotms-bridal__title-accent">Forever.</span>
             </h2>
             <div className="aotms-bridal__divider">
-              <GoldDivider variant="ornament" align="center" />
+              <GoldDivider variant="ornament" align="center" tone="dark" />
             </div>
             <p className="type-lead aotms-bridal__subtitle">
               For the moments that become memories, discover bridal silks woven with timeless elegance.
@@ -168,15 +179,10 @@ export function BridalSection() {
                     />
                   </motion.div>
                 </AnimatePresence>
+              </div>
 
-                <div className="aotms-bridal__plaque" aria-live="polite">
-                  <div className="aotms-bridal__plaque-left">
-                    <span className="aotms-bridal__plaque-name">{activeBridal.name}</span>
-                  </div>
-                  <span className="aotms-bridal__plaque-count">
-                    {activeBridal.indexLabel} / 0{total}
-                  </span>
-                </div>
+              <div className="aotms-bridal__stage-label" aria-live="polite">
+                <span className="aotms-bridal__stage-label-name">{activeBridal.name}</span>
               </div>
             </div>
           </div>
@@ -185,9 +191,7 @@ export function BridalSection() {
           <div className="aotms-bridal__panel">
             <div className="aotms-bridal__panel-bar">
               <div className="aotms-bridal__active-meta">
-                <span className="type-eyebrow">
-                  Bridal Look {activeBridal.indexLabel} of 0{total}
-                </span>
+                <span className="type-eyebrow">Selected Bridal Silk</span>
                 <AnimatePresence mode="wait">
                   <motion.h3
                     key={activeBridal.name}
@@ -236,7 +240,7 @@ export function BridalSection() {
                       type="button"
                       onClick={() => setActiveIndex(index)}
                       aria-pressed={isActive}
-                      aria-label={`Select ${item.name} (${item.indexLabel})`}
+                      aria-label={`Select ${item.name}`}
                       className={[
                         'aotms-bridal__thumb',
                         isActive ? 'aotms-bridal__thumb--active' : '',
@@ -276,6 +280,38 @@ export function BridalSection() {
                 })}
               </div>
             </LayoutGroup>
+
+            <div className="aotms-bridal__store-actions">
+              <button
+                type="button"
+                className="aotms-bridal__bag-btn"
+                onClick={() => addToBag(activeProduct)}
+              >
+                <ShoppingBag size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span>{bagQty > 0 ? `Add Another (${bagQty} in Bag)` : 'Add Bridal Silk to Bag'}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={wishlisted}
+                className={[
+                  'aotms-bridal__wish-btn',
+                  wishlisted ? 'aotms-bridal__wish-btn--active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => toggleWishlist(activeProduct)}
+              >
+                <Heart
+                  size={15}
+                  strokeWidth={1.6}
+                  fill={wishlisted ? '#D4AF37' : 'none'}
+                  color={wishlisted ? '#8C7035' : 'currentColor'}
+                  aria-hidden="true"
+                />
+                <span>{wishlisted ? 'Wishlisted' : 'Save to Wishlist'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </Container>

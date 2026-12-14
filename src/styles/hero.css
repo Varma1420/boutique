@@ -45,10 +45,10 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(255, 254, 250, 0.36) 0%,
-    rgba(255, 254, 250, 0.06) 32%,
-    rgba(255, 254, 250, 0.84) 64%,
-    rgba(255, 254, 250, 0.96) 100%
+    rgba(248, 243, 232, 0.4) 0%,
+    rgba(248, 243, 232, 0.06) 32%,
+    rgba(232, 221, 200, 0.86) 64%,
+    rgba(248, 243, 232, 0.96) 100%
   );
 }
 
@@ -57,16 +57,16 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 254, 250, 0.38) 0%,
-        rgba(255, 254, 250, 0) 22%
+        rgba(248, 243, 232, 0.42) 0%,
+        rgba(248, 243, 232, 0) 22%
       ),
       linear-gradient(
         96deg,
-        rgba(255, 254, 250, 0.93) 0%,
-        rgba(255, 254, 250, 0.8) 30%,
-        rgba(247, 241, 227, 0.42) 52%,
-        rgba(255, 254, 250, 0.05) 74%,
-        rgba(255, 254, 250, 0) 100%
+        rgba(248, 243, 232, 0.94) 0%,
+        rgba(248, 243, 232, 0.82) 30%,
+        rgba(232, 221, 200, 0.45) 52%,
+        rgba(248, 243, 232, 0.05) 74%,
+        rgba(248, 243, 232, 0) 100%
       );
   }
 }
@@ -104,6 +104,30 @@
     align-items: center;
     padding-top: calc(76px + 2.5rem);
     padding-bottom: clamp(3rem, 7vh, 5rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .aotms-hero__stage {
+    padding-top: calc(60px + 1.5rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .aotms-hero__content {
+    gap: var(--space-4);
+  }
+
+  .aotms-hero__headline {
+    font-size: clamp(2.2rem, 9.2vw, 3rem);
+  }
+
+  .aotms-hero__actions .aotms-btn {
+    min-height: 48px;
+    padding: 0.78rem 1.35rem;
+  }
+
+  .aotms-curtain-intro {
+    padding: 4.5rem 1.25rem 2rem;
   }
 }
 
@@ -152,7 +176,7 @@
   font-weight: 400;
 }
 
-/* CTA Group — Full Width Stacked on Mobile, Inline Row on Tablet/Desktop */
+/* CTA Group — Curved Luxury Boutique Buttons (14px radius) */
 .aotms-hero__actions {
   display: flex;
   flex-direction: column;
@@ -163,6 +187,60 @@
 
 .aotms-hero__actions .aotms-btn {
   width: 100%;
+  min-height: 52px;
+  padding: 0.92rem 2rem;
+  border-radius: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  transition:
+    transform var(--duration-base) var(--ease-silk),
+    background var(--duration-base) var(--ease-silk),
+    background-color var(--duration-base) var(--ease-silk),
+    border-color var(--duration-base) var(--ease-silk),
+    box-shadow var(--duration-base) var(--ease-silk),
+    color var(--duration-base) var(--ease-silk);
+}
+
+.aotms-hero__cta-primary {
+  background: linear-gradient(135deg, #d9bf78 0%, #c5a34a 52%, #b58b48 100%);
+  border-color: rgba(181, 139, 72, 0.9);
+  color: var(--palette-charcoal-deep);
+  box-shadow:
+    0 12px 26px -12px rgba(181, 139, 72, 0.52),
+    inset 0 1px 0 rgba(248, 243, 232, 0.45);
+}
+
+.aotms-hero__cta-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #c5a34a 0%, #b58b48 52%, #967035 100%);
+  border-color: var(--accent-gold-hover);
+  color: var(--palette-ivory);
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 32px -12px rgba(181, 139, 72, 0.65),
+    inset 0 1px 0 rgba(248, 243, 232, 0.45);
+}
+
+.aotms-hero__cta-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.aotms-hero__cta-secondary {
+  background-color: rgba(248, 243, 232, 0.92);
+  border-color: rgba(197, 163, 74, 0.78);
+  color: var(--text-heading);
+  box-shadow: 0 10px 24px -12px rgba(41, 37, 31, 0.14);
+}
+
+.aotms-hero__cta-secondary:hover:not(:disabled) {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold-hover);
+  color: var(--text-heading);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(41, 37, 31, 0.18);
+}
+
+.aotms-hero__cta-secondary:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .aotms-hero__btn-arrow {
@@ -423,12 +501,12 @@
   overflow: hidden;
   background: linear-gradient(
     90deg,
-    rgba(255, 254, 250, 0.96) 0%,
-    rgba(247, 241, 227, 0.97) 50%,
-    rgba(255, 254, 250, 0.96) 100%
+    rgba(248, 243, 232, 0.96) 0%,
+    rgba(232, 221, 200, 0.98) 50%,
+    rgba(248, 243, 232, 0.96) 100%
   );
-  border-top: 1px solid rgba(212, 175, 55, 0.52);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.42);
+  border-top: 1px solid rgba(197, 163, 74, 0.56);
+  border-bottom: 1px solid rgba(197, 163, 74, 0.44);
   padding-block: 0.85rem;
 }
 

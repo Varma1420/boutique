@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDownRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDownRight, ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
+import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { RACK_SAREE_ITEMS } from './rackData';
 import '@/styles/the-rack.css';
@@ -40,6 +41,7 @@ export function TheRackSection({
 
   const [isDragging, setIsDragging] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
 
   const total = RACK_SAREE_ITEMS.length;
   const activeIndex = Math.max(
@@ -172,10 +174,6 @@ export function TheRackSection({
                     <ChevronLeft size={18} strokeWidth={1.6} aria-hidden="true" />
                   </button>
 
-                  <span className="aotms-rack__count" aria-live="polite">
-                    {RACK_SAREE_ITEMS[activeIndex]?.indexLabel} / 0{total}
-                  </span>
-
                   <button
                     type="button"
                     className="aotms-rack__nav-btn"
@@ -207,6 +205,17 @@ export function TheRackSection({
             >
               {RACK_SAREE_ITEMS.map((item) => {
                 const isActive = item.id === selectedId;
+                const wishlisted = isWishlisted(item.id);
+                const bagQty = getBagQuantity(item.id);
+                const storeProduct = {
+                  id: item.id,
+                  name: item.name,
+                  collection: 'The Silk Room',
+                  imageSrc: item.primaryImage.src,
+                  archiveCode: item.archiveCode,
+                  sectionHref: '#the-rack',
+                };
+
                 return (
                   <motion.div
                     key={item.id}
@@ -222,6 +231,36 @@ export function TheRackSection({
                     <span className="aotms-rack__hook" aria-hidden="true" />
 
                     <div className="aotms-rack__card">
+                      <button
+                        type="button"
+                        className={[
+                          'aotms-rack__wish-btn',
+                          wishlisted ? 'aotms-rack__wish-btn--active' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        aria-pressed={wishlisted}
+                        aria-label={
+                          wishlisted
+                            ? `Remove ${item.name} from wishlist`
+                            : `Save ${item.name} to wishlist`
+                        }
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (!dragState.current.didDrag) {
+                            toggleWishlist(storeProduct);
+                          }
+                        }}
+                      >
+                        <Heart
+                          size={16}
+                          strokeWidth={1.6}
+                          fill={wishlisted ? '#D4AF37' : 'none'}
+                          color={wishlisted ? '#8C7035' : 'currentColor'}
+                          aria-hidden="true"
+                        />
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => handleSelectCard(item.id)}
@@ -250,18 +289,34 @@ export function TheRackSection({
                         </div>
                       </button>
 
-                      <button
-                        type="button"
-                        className="aotms-rack__inspect-btn"
-                        onClick={() => {
-                          if (!dragState.current.didDrag) {
-                            onInspectDetail(item.id);
-                          }
-                        }}
-                      >
-                        <span>{isActive ? 'Selected — View Detail' : 'Inspect Piece'}</span>
-                        <ArrowDownRight size={14} strokeWidth={1.7} aria-hidden="true" />
-                      </button>
+                      <div className="aotms-rack__card-actions">
+                        <button
+                          type="button"
+                          className="aotms-rack__bag-btn"
+                          onClick={() => {
+                            if (!dragState.current.didDrag) {
+                              addToBag(storeProduct);
+                            }
+                          }}
+                        >
+                          <ShoppingBag size={13} strokeWidth={1.6} aria-hidden="true" />
+                          <span>{bagQty > 0 ? `In Bag (${bagQty})` : 'Add to Bag'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="aotms-rack__inspect-btn"
+                          aria-label={`Inspect ${item.name} details`}
+                          onClick={() => {
+                            if (!dragState.current.didDrag) {
+                              onInspectDetail(item.id);
+                            }
+                          }}
+                        >
+                          <span>Detail</span>
+                          <ArrowDownRight size={14} strokeWidth={1.7} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
 
                     <span className="aotms-rack__floor-shadow" aria-hidden="true" />

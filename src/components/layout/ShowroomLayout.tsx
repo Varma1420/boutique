@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SmoothScrollProvider } from '@/components/motion';
+import { BagDrawer, StoreToast, WishlistDrawer } from '@/components/store';
 import { Navbar } from './Navbar';
 
 interface ShowroomLayoutProps {
@@ -9,7 +10,8 @@ interface ShowroomLayoutProps {
 
 /**
  * Global AOTMS responsive showroom shell providing Lenis smooth scroll,
- * skip-to-content accessibility, and the floating white glass Navbar.
+ * skip-to-content accessibility, the integrated Royal Ivory glass Navbar,
+ * and global Wishlist & Shopping Bag drawers.
  */
 export function ShowroomLayout({ children, flushTop = false }: ShowroomLayoutProps) {
   return (
@@ -26,6 +28,9 @@ export function ShowroomLayout({ children, flushTop = false }: ShowroomLayoutPro
         >
           {children}
         </main>
+        <WishlistDrawer />
+        <BagDrawer />
+        <StoreToast />
       </div>
     </SmoothScrollProvider>
   );

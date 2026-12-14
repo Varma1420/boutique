@@ -151,134 +151,133 @@ export function PickASilkSection() {
     >
       <div ref={pinRef} className="aotms-pick__pin-wrap">
         <Container size="wide">
-        <Reveal>
-          <header className="aotms-pick__header">
-            <span className="type-eyebrow">The Silk Atelier</span>
-            <h2 id="pick-a-silk-heading" className="type-h1">
-              Discover the <span className="aotms-pick__title-accent">Art of Silk.</span>
-            </h2>
-            <div className="aotms-pick__divider">
-              <GoldDivider variant="ornament" align="center" />
-            </div>
-            <p className="type-lead aotms-pick__subtitle">
-              A collection of timeless weaves, each with its own story.
-            </p>
-          </header>
-        </Reveal>
-      </Container>
+          <Reveal>
+            <header className="aotms-pick__header">
+              <span className="type-eyebrow">The Silk Atelier</span>
+              <h2 id="pick-a-silk-heading" className="type-h1">
+                Discover the <span className="aotms-pick__title-accent">Art of Silk.</span>
+              </h2>
+              <div className="aotms-pick__divider">
+                <GoldDivider variant="ornament" align="center" tone="dark" />
+              </div>
+              <p className="type-lead aotms-pick__subtitle">
+                A collection of timeless weaves, each with its own story.
+              </p>
+            </header>
+          </Reveal>
+        </Container>
 
-      <div
-        ref={viewportRef}
-        className="aotms-pick__viewport"
-        onScroll={handleRailScroll}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Pick a Silk scroll-controlled showcase"
-      >
-        <div ref={railRef} className="aotms-pick__rail">
-          {PICK_A_SILK_ITEMS.map((item, index) => {
-            const isActive = index === activeIndex;
-            return (
+        <div className="aotms-pick__stage">
+          <div
+            ref={viewportRef}
+            className="aotms-pick__viewport"
+            onScroll={handleRailScroll}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Pick a Silk scroll-controlled showcase"
+          >
+            <div ref={railRef} className="aotms-pick__rail">
+              {PICK_A_SILK_ITEMS.map((item, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={item.image.id}
+                    ref={(node) => {
+                      slideRefs.current[index] = node;
+                    }}
+                    type="button"
+                    onClick={() => goToIndex(index)}
+                    aria-pressed={isActive}
+                    aria-label={item.name}
+                    className={['aotms-pick__slide', isActive ? 'aotms-pick__slide--active' : '']
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <div className="aotms-pick__slide-media">
+                      <img
+                        src={item.image.src}
+                        alt={`${item.name} — Kanchipuram heritage weave`}
+                        width={item.image.width}
+                        height={item.image.height}
+                        loading={index <= 1 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="aotms-pick__slide-img"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <Container size="wide">
+          <div className="aotms-pick__controls">
+            <div className="aotms-pick__progress-track" aria-hidden="true">
+              <div
+                className="aotms-pick__progress-fill"
+                style={{ transform: `scaleX(${Math.max(0.08, scrollProgress)})` }}
+              />
+            </div>
+
+            <div className="aotms-pick__nav-row">
               <button
-                key={item.image.id}
-                ref={(node) => {
-                  slideRefs.current[index] = node;
-                }}
                 type="button"
-                onClick={() => goToIndex(index)}
-                aria-pressed={isActive}
-                aria-label={`${item.name} (${item.indexLabel})`}
-                className={['aotms-pick__slide', isActive ? 'aotms-pick__slide--active' : '']
-                  .filter(Boolean)
-                  .join(' ')}
+                className="aotms-pick__nav-btn"
+                aria-label="Previous silk"
+                onClick={() => goToIndex(activeIndex - 1)}
               >
-                <div className="aotms-pick__slide-media">
-                  <img
-                    src={item.image.src}
-                    alt={`${item.name} — Kanchipuram heritage weave`}
-                    width={item.image.width}
-                    height={item.image.height}
-                    loading={index <= 1 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className="aotms-pick__slide-img"
-                  />
-                </div>
+                <ChevronLeft size={18} strokeWidth={1.6} aria-hidden="true" />
               </button>
-            );
-          })}
-        </div>
-      </div>
 
-      <Container size="wide">
-        <div className="aotms-pick__controls">
-          <div className="aotms-pick__progress-track" aria-hidden="true">
-            <div
-              className="aotms-pick__progress-fill"
-              style={{ transform: `scaleX(${Math.max(0.08, scrollProgress)})` }}
-            />
-          </div>
+              <div className="aotms-pick__active-caption" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={activeSilk.name}
+                    className="aotms-pick__active-title"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25, ease: SILK_EASE }}
+                  >
+                    {activeSilk.name}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
 
-          <div className="aotms-pick__nav-row">
-            <button
-              type="button"
-              className="aotms-pick__nav-btn"
-              aria-label="Previous silk"
-              onClick={() => goToIndex(activeIndex - 1)}
-            >
-              <ChevronLeft size={18} strokeWidth={1.6} aria-hidden="true" />
-            </button>
-
-            <div className="aotms-pick__active-caption" aria-live="polite">
-              <span className="type-eyebrow">
-                Weave {activeSilk.indexLabel} / 0{total}
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeSilk.name}
-                  className="aotms-pick__active-title"
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: SILK_EASE }}
-                >
-                  {activeSilk.name}
-                </motion.span>
-              </AnimatePresence>
+              <button
+                type="button"
+                className="aotms-pick__nav-btn"
+                aria-label="Next silk"
+                onClick={() => goToIndex(activeIndex + 1)}
+              >
+                <ChevronRight size={18} strokeWidth={1.6} aria-hidden="true" />
+              </button>
             </div>
 
-            <button
-              type="button"
-              className="aotms-pick__nav-btn"
-              aria-label="Next silk"
-              onClick={() => goToIndex(activeIndex + 1)}
-            >
-              <ChevronRight size={18} strokeWidth={1.6} aria-hidden="true" />
-            </button>
+            <div className="aotms-pick__swatches" role="group" aria-label="Select a silk colour">
+              {PICK_A_SILK_ITEMS.map((item, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={item.image.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => goToIndex(index)}
+                    className={[
+                      'aotms-pick__swatch-btn',
+                      isActive ? 'aotms-pick__swatch-btn--active' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <span>{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-
-          <div className="aotms-pick__swatches" role="group" aria-label="Select a silk colour">
-            {PICK_A_SILK_ITEMS.map((item, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <button
-                  key={item.image.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => goToIndex(index)}
-                  className={[
-                    'aotms-pick__swatch-btn',
-                    isActive ? 'aotms-pick__swatch-btn--active' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <span>{item.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </Container>
+        </Container>
       </div>
     </Section>
   );

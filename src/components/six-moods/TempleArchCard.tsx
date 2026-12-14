@@ -15,7 +15,7 @@ export interface TempleArchCardProps {
  * (preserving head-to-hem saree visibility), and subtle antique-gold double outline.
  */
 export function TempleArchCard({
-  indexLabel,
+  indexLabel: _indexLabel,
   title,
   tagline,
   image,
@@ -36,7 +36,7 @@ export function TempleArchCard({
       <a
         href={href}
         className="aotms-arch-card__link"
-        aria-label={`${indexLabel} ${title} — ${tagline}`}
+        aria-label={`${title} — ${tagline}`}
       >
         <div className="aotms-arch-card__frame">
           <div className="aotms-arch-card__aura" aria-hidden="true" />
@@ -142,7 +142,6 @@ export function TempleArchCard({
         </div>
 
         <div className="aotms-arch-card__meta">
-          <span className="aotms-arch-card__index">{indexLabel}</span>
           <h3 className="aotms-arch-card__title">{title}</h3>
           <p className="aotms-arch-card__tagline">{tagline}</p>
           <span className="aotms-arch-card__rule" aria-hidden="true" />

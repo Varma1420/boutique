@@ -1,18 +1,29 @@
 /* ==========================================================================
    AOTMS Phase 4 — The Muse Reels ("Moments of Silk & Tradition.")
-   Royal Ivory Editorial Portrait Gallery + Enlarged Image Viewer
+   Soft Sand & Warm Ivory Sunlit Gallery + Crisp Ivory 9:16 Frames
    ========================================================================== */
 
 .aotms-reels {
-  background-color: var(--bg-ivory);
+  background:
+    radial-gradient(
+      ellipse 78% 58% at 50% 45%,
+      rgba(248, 243, 232, 0.5) 0%,
+      rgba(232, 221, 200, 0) 75%
+    ),
+    linear-gradient(
+      180deg,
+      var(--bg-champagne) 0%,
+      var(--bg-ivory) 55%,
+      var(--bg-champagne) 100%
+    );
   overflow-x: clip;
 }
 
 .aotms-reels__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  margin-bottom: clamp(2rem, 4.5vw, 3.5rem);
+  gap: var(--space-4);
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 @media (min-width: 768px) {
@@ -117,7 +128,7 @@
 /* Portrait Reel Card */
 .aotms-reel-card {
   position: relative;
-  flex: 0 0 min(72vw, 255px);
+  flex: 0 0 min(68vw, 232px);
   scroll-snap-align: center;
   display: flex;
   flex-direction: column;

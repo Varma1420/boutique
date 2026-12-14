@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Reveal } from '@/components/motion';
 import { GoldDivider } from '@/components/ui';
+import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { TRY_THE_LOOK_ITEMS } from './lookData';
 import { LookThumbnail } from './LookThumbnail';
@@ -20,9 +21,19 @@ export function TryTheLookSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const showcaseRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
 
   const totalLooks = TRY_THE_LOOK_ITEMS.length;
   const activeLook = TRY_THE_LOOK_ITEMS[activeIndex];
+  const activeProduct = {
+    id: activeLook.modelImage.id,
+    name: activeLook.name,
+    collection: 'The AOTMS Style Edit',
+    imageSrc: activeLook.silkImage.src,
+    sectionHref: '#try-the-look',
+  };
+  const wishlisted = isWishlisted(activeProduct.id);
+  const bagQty = getBagQuantity(activeProduct.id);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + totalLooks) % totalLooks);
@@ -145,15 +156,10 @@ export function TryTheLookSection() {
                     />
                   </motion.div>
                 </AnimatePresence>
+              </div>
 
-                <div className="aotms-try__stage-badge" aria-live="polite">
-                  <div className="aotms-try__stage-badge-left">
-                    <span className="aotms-try__stage-badge-name">{activeLook.name}</span>
-                  </div>
-                  <span className="aotms-try__stage-badge-count">
-                    {activeLook.indexLabel} / 0{totalLooks}
-                  </span>
-                </div>
+              <div className="aotms-try__stage-label" aria-live="polite">
+                <span className="aotms-try__stage-label-name">{activeLook.name}</span>
               </div>
             </div>
           </div>
@@ -162,9 +168,7 @@ export function TryTheLookSection() {
           <div className="aotms-try__panel">
             <div className="aotms-try__panel-bar">
               <div className="aotms-try__active-meta">
-                <span className="type-eyebrow">
-                  Look {activeLook.indexLabel} of 0{totalLooks}
-                </span>
+                <span className="type-eyebrow">Selected Look</span>
                 <AnimatePresence mode="wait">
                   <motion.h3
                     key={activeLook.name}
@@ -215,6 +219,38 @@ export function TryTheLookSection() {
                 ))}
               </div>
             </LayoutGroup>
+
+            <div className="aotms-try__store-actions">
+              <button
+                type="button"
+                className="aotms-try__bag-btn"
+                onClick={() => addToBag(activeProduct)}
+              >
+                <ShoppingBag size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span>{bagQty > 0 ? `Add Another (${bagQty} in Bag)` : 'Add Look to Bag'}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={wishlisted}
+                className={[
+                  'aotms-try__wish-btn',
+                  wishlisted ? 'aotms-try__wish-btn--active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => toggleWishlist(activeProduct)}
+              >
+                <Heart
+                  size={15}
+                  strokeWidth={1.6}
+                  fill={wishlisted ? '#D4AF37' : 'none'}
+                  color={wishlisted ? '#8C7035' : 'currentColor'}
+                  aria-hidden="true"
+                />
+                <span>{wishlisted ? 'Wishlisted' : 'Save to Wishlist'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </Container>

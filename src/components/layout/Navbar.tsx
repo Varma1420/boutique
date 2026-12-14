@@ -4,6 +4,7 @@ import { ChevronRight, Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import { Container } from './Container';
 import { Button } from '@/components/ui/Button';
 import { GoldDivider } from '@/components/ui/GoldDivider';
+import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 
 interface NavLinkItem {
   readonly id: string;
@@ -19,31 +20,48 @@ const HERO_NAV_LINKS: readonly NavLinkItem[] = [
   { id: 'muse-film', label: 'Our Story', href: '#muse-film' },
 ];
 
+const DARK_SECTION_IDS = ['pick-a-silk', 'muse-film', 'bridal', 'footer'] as const;
+
 /**
- * Integrated full-width Royal Ivory translucent glass header.
- * Blends gently into the Hero curtain & showroom at top, adapts on scroll,
- * stays strictly above the curtain layer (z-index: 120), and highlights the active section.
+ * Integrated full-width Royal Ivory / Deep Emerald translucent glass header.
+ * Blends gently into light ivory/sand sections and adapts to emerald glass over rich dark sections,
+ * staying strictly above the curtain layer (z-index: 120).
  */
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(false);
   const [activeId, setActiveId] = useState<string>('hero');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { wishlistCount, bagCount, activeDrawer, openWishlist, openBag } = useBoutiqueStore();
   const shouldReduceMotion = useReducedMotion();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
+    const syncHeaderState = () => {
       const nextSection = document.getElementById('six-moods');
       if (nextSection) {
         setScrolled(nextSection.getBoundingClientRect().top <= 90);
       } else {
         setScrolled(window.scrollY > window.innerHeight * 0.85);
       }
+
+      const isOnDarkSection = DARK_SECTION_IDS.some((id) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.top <= 48 && rect.bottom >= 24;
+      });
+      setOverDark(isOnDarkSection);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+
+    syncHeaderState();
+    window.addEventListener('scroll', syncHeaderState, { passive: true });
+    window.addEventListener('resize', syncHeaderState, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', syncHeaderState);
+      window.removeEventListener('resize', syncHeaderState);
+    };
   }, []);
 
   useEffect(() => {
@@ -108,7 +126,13 @@ export function Navbar() {
   return (
     <>
       <motion.header
-        className={['aotms-navbar', scrolled ? 'aotms-navbar--scrolled' : ''].filter(Boolean).join(' ')}
+        className={[
+          'aotms-navbar',
+          scrolled ? 'aotms-navbar--scrolled' : '',
+          overDark ? 'aotms-navbar--dark' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
@@ -144,19 +168,39 @@ export function Navbar() {
               <button
                 type="button"
                 className="aotms-navbar__icon-btn"
-                aria-label="Wishlist"
+                aria-label={`Wishlist (${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'})`}
+                aria-expanded={activeDrawer === 'wishlist'}
                 title="Wishlist"
+                onClick={openWishlist}
               >
-                <Heart size={17} strokeWidth={1.6} aria-hidden="true" />
+                <Heart
+                  size={18}
+                  strokeWidth={1.6}
+                  fill={wishlistCount > 0 ? (overDark ? '#D9BF78' : '#C5A34A') : 'none'}
+                  color={wishlistCount > 0 ? (overDark ? '#FFFCF5' : '#7A5C30') : 'currentColor'}
+                  aria-hidden="true"
+                />
+                {wishlistCount > 0 && (
+                  <span className="aotms-navbar__badge" aria-hidden="true">
+                    {wishlistCount > 99 ? '99+' : wishlistCount}
+                  </span>
+                )}
               </button>
 
               <button
                 type="button"
                 className="aotms-navbar__icon-btn"
-                aria-label="Shopping bag"
+                aria-label={`Shopping bag (${bagCount} ${bagCount === 1 ? 'item' : 'items'})`}
+                aria-expanded={activeDrawer === 'bag'}
                 title="Shopping bag"
+                onClick={openBag}
               >
-                <ShoppingBag size={17} strokeWidth={1.6} aria-hidden="true" />
+                <ShoppingBag size={18} strokeWidth={1.6} aria-hidden="true" />
+                {bagCount > 0 && (
+                  <span className="aotms-navbar__badge" aria-hidden="true">
+                    {bagCount > 99 ? '99+' : bagCount}
+                  </span>
+                )}
               </button>
 
               <Button

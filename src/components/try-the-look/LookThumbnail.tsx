@@ -21,7 +21,7 @@ export function LookThumbnail({ item, isActive, onSelect }: LookThumbnailProps) 
       type="button"
       onClick={onSelect}
       aria-pressed={isActive}
-      aria-label={`Select ${item.name} (${item.indexLabel})`}
+      aria-label={`Select ${item.name}`}
       className={['aotms-try__thumb', isActive ? 'aotms-try__thumb--active' : '']
         .filter(Boolean)
         .join(' ')}

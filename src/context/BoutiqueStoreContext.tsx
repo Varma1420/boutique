@@ -1,0 +1,326 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+
+export interface BoutiqueProduct {
+  readonly id: string;
+  readonly name: string;
+  readonly collection: string;
+  readonly imageSrc: string;
+  readonly archiveCode?: string;
+  readonly sectionHref: string;
+}
+
+export interface BagItem {
+  readonly product: BoutiqueProduct;
+  readonly quantity: number;
+}
+
+export type DrawerKind = 'wishlist' | 'bag' | null;
+
+export interface StoreFeedback {
+  readonly text: string;
+  readonly actionLabel?: string;
+  readonly targetDrawer?: Exclude<DrawerKind, null>;
+}
+
+interface BoutiqueStoreValue {
+  wishlist: readonly BoutiqueProduct[];
+  wishlistCount: number;
+  isWishlisted: (id: string) => boolean;
+  toggleWishlist: (product: BoutiqueProduct) => void;
+  removeFromWishlist: (id: string) => void;
+
+  bag: readonly BagItem[];
+  bagCount: number;
+  getBagQuantity: (id: string) => number;
+  addToBag: (product: BoutiqueProduct) => void;
+  updateBagQuantity: (id: string, delta: number) => void;
+  removeFromBag: (id: string) => void;
+  moveWishlistToBag: (product: BoutiqueProduct) => void;
+
+  activeDrawer: DrawerKind;
+  openWishlist: () => void;
+  openBag: () => void;
+  closeDrawer: () => void;
+
+  feedback: StoreFeedback | null;
+  dismissFeedback: () => void;
+}
+
+const WISHLIST_STORAGE_KEY = 'aotms_wishlist_v1';
+const BAG_STORAGE_KEY = 'aotms_bag_v1';
+
+function readStoredJson<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function isValidProduct(candidate: unknown): candidate is BoutiqueProduct {
+  if (!candidate || typeof candidate !== 'object') return false;
+  const item = candidate as Record<string, unknown>;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    typeof item.collection === 'string' &&
+    typeof item.imageSrc === 'string' &&
+    typeof item.sectionHref === 'string'
+  );
+}
+
+function readInitialWishlist(): BoutiqueProduct[] {
+  const parsed = readStoredJson<unknown[]>(WISHLIST_STORAGE_KEY, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(isValidProduct);
+}
+
+function readInitialBag(): BagItem[] {
+  const parsed = readStoredJson<unknown[]>(BAG_STORAGE_KEY, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter((entry): entry is BagItem => {
+    if (!entry || typeof entry !== 'object') return false;
+    const bagEntry = entry as Record<string, unknown>;
+    return (
+      isValidProduct(bagEntry.product) &&
+      typeof bagEntry.quantity === 'number' &&
+      Number.isFinite(bagEntry.quantity) &&
+      bagEntry.quantity >= 1
+    );
+  });
+}
+
+const BoutiqueStoreContext = createContext<BoutiqueStoreValue | null>(null);
+
+export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
+  const [wishlist, setWishlist] = useState<BoutiqueProduct[]>(readInitialWishlist);
+  const [bag, setBag] = useState<BagItem[]>(readInitialBag);
+  const [activeDrawer, setActiveDrawer] = useState<DrawerKind>(null);
+  const [feedback, setFeedback] = useState<StoreFeedback | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const showFeedback = useCallback((next: StoreFeedback) => {
+    setFeedback(next);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+      timerRef.current = null;
+    }, 2800);
+  }, []);
+
+  const dismissFeedback = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setFeedback(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    } catch {
+      /* Ignore storage quota errors */
+    }
+  }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bag));
+    } catch {
+      /* Ignore storage quota errors */
+    }
+  }, [bag]);
+
+  const isWishlisted = useCallback(
+    (id: string) => wishlist.some((item) => item.id === id),
+    [wishlist],
+  );
+
+  const toggleWishlist = useCallback(
+    (product: BoutiqueProduct) => {
+      setWishlist((prev) => {
+        const exists = prev.some((item) => item.id === product.id);
+        if (exists) {
+          showFeedback({
+            text: `Removed ${product.name} from your wishlist.`,
+            actionLabel: 'View Wishlist',
+            targetDrawer: 'wishlist',
+          });
+          return prev.filter((item) => item.id !== product.id);
+        }
+        showFeedback({
+          text: `Saved ${product.name} to your wishlist.`,
+          actionLabel: 'View Wishlist',
+          targetDrawer: 'wishlist',
+        });
+        return [product, ...prev];
+      });
+    },
+    [showFeedback],
+  );
+
+  const removeFromWishlist = useCallback(
+    (id: string) => {
+      setWishlist((prev) => {
+        const target = prev.find((item) => item.id === id);
+        if (target) {
+          showFeedback({ text: `Removed ${target.name} from your wishlist.` });
+        }
+        return prev.filter((item) => item.id !== id);
+      });
+    },
+    [showFeedback],
+  );
+
+  const getBagQuantity = useCallback(
+    (id: string) => bag.find((entry) => entry.product.id === id)?.quantity ?? 0,
+    [bag],
+  );
+
+  const addToBag = useCallback(
+    (product: BoutiqueProduct) => {
+      setBag((prev) => {
+        const idx = prev.findIndex((entry) => entry.product.id === product.id);
+        if (idx >= 0) {
+          return prev.map((entry, i) =>
+            i === idx ? { ...entry, quantity: entry.quantity + 1 } : entry,
+          );
+        }
+        return [{ product, quantity: 1 }, ...prev];
+      });
+      showFeedback({
+        text: `Added ${product.name} to your shopping bag.`,
+        actionLabel: 'View Bag',
+        targetDrawer: 'bag',
+      });
+    },
+    [showFeedback],
+  );
+
+  const updateBagQuantity = useCallback(
+    (id: string, delta: number) => {
+      setBag((prev) => {
+        const target = prev.find((entry) => entry.product.id === id);
+        if (!target) return prev;
+        const nextQty = target.quantity + delta;
+        if (nextQty <= 0) {
+          showFeedback({ text: `Removed ${target.product.name} from your bag.` });
+          return prev.filter((entry) => entry.product.id !== id);
+        }
+        return prev.map((entry) =>
+          entry.product.id === id ? { ...entry, quantity: nextQty } : entry,
+        );
+      });
+    },
+    [showFeedback],
+  );
+
+  const removeFromBag = useCallback(
+    (id: string) => {
+      setBag((prev) => {
+        const target = prev.find((entry) => entry.product.id === id);
+        if (target) {
+          showFeedback({ text: `Removed ${target.product.name} from your bag.` });
+        }
+        return prev.filter((entry) => entry.product.id !== id);
+      });
+    },
+    [showFeedback],
+  );
+
+  const moveWishlistToBag = useCallback(
+    (product: BoutiqueProduct) => {
+      addToBag(product);
+      setWishlist((prev) => prev.filter((item) => item.id !== product.id));
+    },
+    [addToBag],
+  );
+
+  const openWishlist = useCallback(() => setActiveDrawer('wishlist'), []);
+  const openBag = useCallback(() => setActiveDrawer('bag'), []);
+  const closeDrawer = useCallback(() => setActiveDrawer(null), []);
+
+  const wishlistCount = wishlist.length;
+  const bagCount = useMemo(
+    () => bag.reduce((sum, entry) => sum + entry.quantity, 0),
+    [bag],
+  );
+
+  const value = useMemo<BoutiqueStoreValue>(
+    () => ({
+      wishlist,
+      wishlistCount,
+      isWishlisted,
+      toggleWishlist,
+      removeFromWishlist,
+      bag,
+      bagCount,
+      getBagQuantity,
+      addToBag,
+      updateBagQuantity,
+      removeFromBag,
+      moveWishlistToBag,
+      activeDrawer,
+      openWishlist,
+      openBag,
+      closeDrawer,
+      feedback,
+      dismissFeedback,
+    }),
+    [
+      wishlist,
+      wishlistCount,
+      isWishlisted,
+      toggleWishlist,
+      removeFromWishlist,
+      bag,
+      bagCount,
+      getBagQuantity,
+      addToBag,
+      updateBagQuantity,
+      removeFromBag,
+      moveWishlistToBag,
+      activeDrawer,
+      openWishlist,
+      openBag,
+      closeDrawer,
+      feedback,
+      dismissFeedback,
+    ],
+  );
+
+  return (
+    <BoutiqueStoreContext.Provider value={value}>{children}</BoutiqueStoreContext.Provider>
+  );
+}
+
+export function useBoutiqueStore(): BoutiqueStoreValue {
+  const ctx = useContext(BoutiqueStoreContext);
+  if (!ctx) {
+    throw new Error('useBoutiqueStore must be used inside BoutiqueStoreProvider');
+  }
+  return ctx;
+}

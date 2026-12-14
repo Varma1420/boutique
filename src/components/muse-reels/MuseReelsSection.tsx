@@ -188,7 +188,6 @@ export function MuseReelsSection() {
               </div>
 
               <div className="aotms-reel-card__meta">
-                <span className="aotms-reel-card__index">{item.indexLabel}</span>
                 <span className="aotms-reel-card__title">{item.title}</span>
                 <span className="aotms-reel-card__subtitle">{item.theme}</span>
               </div>
@@ -222,9 +221,7 @@ export function MuseReelsSection() {
               transition={{ duration: 0.3, ease: SILK_EASE }}
             >
               <div className="aotms-lightbox__top">
-                <span className="type-eyebrow">
-                  Moment {activeItem.indexLabel} / 0{total}
-                </span>
+                <span className="type-eyebrow">The Muse Journal</span>
                 <button
                   ref={closeBtnRef}
                   type="button"

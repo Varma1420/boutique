@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BoutiqueStoreProvider } from '@/context/BoutiqueStoreContext';
 import { Footer, ShowroomLayout } from '@/components/layout';
 import { HeroSection } from '@/components/hero';
 import { SixMoodsSection } from '@/components/six-moods';
@@ -36,27 +37,29 @@ export function App() {
   };
 
   return (
-    <ShowroomLayout flushTop>
-      <HeroSection />
-      <SixMoodsSection />
-      <TryTheLookSection />
-      <PickASilkSection />
-      <TheRackSection
-        selectedId={selectedRackId}
-        onSelect={setSelectedRackId}
-        onInspectDetail={handleInspectDetail}
-      />
-      <RackDetailSection
-        items={RACK_SAREE_ITEMS}
-        selectedItem={selectedRackItem}
-        onSelect={setSelectedRackId}
-        onBackToRack={handleBackToRack}
-      />
-      <MuseFilmSection />
-      <MuseReelsSection />
-      <BridalSection />
-      <Footer />
-    </ShowroomLayout>
+    <BoutiqueStoreProvider>
+      <ShowroomLayout flushTop>
+        <HeroSection />
+        <SixMoodsSection />
+        <TryTheLookSection />
+        <PickASilkSection />
+        <TheRackSection
+          selectedId={selectedRackId}
+          onSelect={setSelectedRackId}
+          onInspectDetail={handleInspectDetail}
+        />
+        <RackDetailSection
+          items={RACK_SAREE_ITEMS}
+          selectedItem={selectedRackItem}
+          onSelect={setSelectedRackId}
+          onBackToRack={handleBackToRack}
+        />
+        <MuseFilmSection />
+        <MuseReelsSection />
+        <BridalSection />
+        <Footer />
+      </ShowroomLayout>
+    </BoutiqueStoreProvider>
   );
 }
 

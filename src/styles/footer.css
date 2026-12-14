@@ -1,25 +1,26 @@
 /* ==========================================================================
    AOTMS Phase 5 — Premium Boutique Footer
-   Bright Royal Ivory & Warm White Backdrop + Antique Gold Dividers
+   Deep Royal Emerald Backdrop + Ivory White Typography + Antique Gold Dividers
    ========================================================================== */
 
 .aotms-footer {
   position: relative;
   background: linear-gradient(
     180deg,
-    var(--bg-ivory) 0%,
-    var(--bg-primary) 100%
+    var(--bg-footer) 0%,
+    var(--bg-footer-deep) 100%
   );
-  border-top: var(--border-gold-hairline);
-  padding-top: clamp(3.5rem, 6vw, 5.5rem);
-  padding-bottom: clamp(2rem, 4vw, 3rem);
+  color: var(--text-on-dark);
+  border-top: var(--border-gold-on-dark);
+  padding-top: clamp(2.75rem, 4.5vw, 4rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
   overflow-x: clip;
 }
 
 .aotms-footer__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-10);
+  gap: clamp(1.5rem, 4vw, 2rem);
 }
 
 @media (min-width: 640px) {
@@ -51,9 +52,13 @@
   min-height: 44px;
 }
 
+.aotms-footer__brand-link .type-brand-mark {
+  color: var(--text-on-dark);
+}
+
 .aotms-footer__brand-copy {
   max-width: 34ch;
-  color: var(--text-body);
+  color: var(--text-on-dark-muted);
 }
 
 /* Navigation & Support Columns */
@@ -66,6 +71,7 @@
 
 .aotms-footer__col-title {
   margin-bottom: var(--space-1);
+  color: var(--text-gold-on-dark);
 }
 
 .aotms-footer__list {
@@ -81,7 +87,7 @@
   min-height: 44px;
   font-family: var(--font-sans);
   font-size: var(--text-body-sm);
-  color: var(--text-heading);
+  color: var(--text-on-dark);
   transition:
     color var(--duration-fast) var(--ease-silk),
     padding-left var(--duration-fast) var(--ease-silk);
@@ -92,14 +98,14 @@
   width: 0;
   height: 1px;
   margin-right: 0;
-  background-color: var(--accent-gold);
+  background-color: var(--palette-gold-soft);
   transition:
     width var(--duration-base) var(--ease-silk),
     margin-right var(--duration-base) var(--ease-silk);
 }
 
 .aotms-footer__link:hover {
-  color: var(--palette-gold-deep);
+  color: var(--text-gold-on-dark);
 }
 
 .aotms-footer__link:hover::before {
@@ -109,13 +115,17 @@
 
 .aotms-footer__support-box {
   padding: var(--space-4);
-  background-color: var(--bg-champagne);
-  border: var(--border-gold-subtle);
+  background-color: rgba(255, 252, 245, 0.08);
+  border: var(--border-gold-on-dark);
   border-radius: var(--radius-xs);
 }
 
+.aotms-footer__support-box .type-caption {
+  color: var(--text-on-dark-muted);
+}
+
 .aotms-footer__divider {
-  margin-block: clamp(2.25rem, 4.5vw, 3.25rem) var(--space-6);
+  margin-block: clamp(1.75rem, 3.5vw, 2.5rem) var(--space-5);
 }
 
 /* Bottom Bar */
@@ -125,6 +135,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.aotms-footer__bottom .type-caption {
+  color: var(--text-on-dark-muted);
 }
 
 @media (min-width: 640px) {
@@ -140,15 +154,15 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0.4rem 1rem;
-  background-color: var(--bg-primary);
-  border: var(--border-gold-hairline);
+  background-color: rgba(255, 252, 245, 0.1);
+  border: 1px solid rgba(217, 191, 120, 0.52);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--text-heading);
+  color: var(--text-on-dark);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-silk),
@@ -158,9 +172,9 @@
 }
 
 .aotms-footer__top-btn:hover {
-  background-color: var(--bg-champagne);
+  background-color: var(--bg-ivory);
   border-color: var(--accent-gold);
-  color: var(--palette-gold-deep);
+  color: var(--text-heading);
   transform: translateY(-2px);
 }
 

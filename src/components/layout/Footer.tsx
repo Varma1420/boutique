@@ -95,7 +95,7 @@ export function Footer() {
         </div>
 
         <div className="aotms-footer__divider">
-          <GoldDivider variant="ornament" align="center" />
+          <GoldDivider variant="ornament" align="center" tone="dark" />
         </div>
 
         <div className="aotms-footer__bottom">

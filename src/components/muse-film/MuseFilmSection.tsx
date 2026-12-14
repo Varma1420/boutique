@@ -105,14 +105,14 @@ export function MuseFilmSection() {
     <Section
       id="muse-film"
       surface="champagne"
-      spacing="default"
+      spacing="compact"
       borderTop
       borderBottom
       className="aotms-film"
       aria-labelledby="muse-film-heading"
     >
-      <Container size="wide">
-        <div ref={sectionRef}>
+      <Container size="default">
+        <div ref={sectionRef} className="aotms-film__inner">
           <Reveal>
             <header className="aotms-film__header">
               <div className="aotms-film__heading-group">
@@ -121,7 +121,7 @@ export function MuseFilmSection() {
                   A Legacy Woven <span className="aotms-film__title-accent">in Every Thread.</span>
                 </h2>
                 <div className="aotms-film__divider">
-                  <GoldDivider variant="ornament" align="left" />
+                  <GoldDivider variant="ornament" align="left" tone="dark" />
                 </div>
               </div>
 

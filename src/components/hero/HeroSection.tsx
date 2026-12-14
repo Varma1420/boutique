@@ -241,6 +241,7 @@ export function HeroSection() {
                 variant="gold"
                 size="lg"
                 href="#six-moods"
+                className="aotms-hero__cta-primary"
                 icon={
                   <span className="aotms-hero__btn-arrow">
                     <ArrowRight size={16} strokeWidth={1.6} />
@@ -249,7 +250,12 @@ export function HeroSection() {
               >
                 Explore Collection
               </Button>
-              <Button variant="ivory" size="lg" href="#muse-film">
+              <Button
+                variant="ivory"
+                size="lg"
+                href="#muse-film"
+                className="aotms-hero__cta-secondary"
+              >
                 Discover Our Heritage
               </Button>
             </div>

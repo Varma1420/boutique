@@ -1,32 +1,43 @@
 /* ==========================================================================
    AOTMS Phase 4 — The Muse Film ("A Legacy Woven in Every Thread.")
-   Royal Ivory & Champagne Cinematic Static Editorial Presentation
+   Deep Royal Emerald Cinematic Heritage Backdrop + Ivory Editorial Frame
    ========================================================================== */
 
 .aotms-film {
   background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 42%,
+      rgba(197, 163, 74, 0.14) 0%,
+      rgba(23, 63, 58, 0) 74%
+    ),
     linear-gradient(
       180deg,
-      var(--bg-ivory) 0%,
-      var(--bg-champagne) 52%,
-      var(--bg-ivory) 100%
+      #1b4842 0%,
+      var(--bg-emerald) 55%,
+      var(--palette-emerald-deep) 100%
     );
+  color: var(--text-on-dark);
   overflow-x: clip;
+}
+
+.aotms-film__inner {
+  max-width: 1020px;
+  margin-inline: auto;
 }
 
 .aotms-film__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  margin-bottom: clamp(2rem, 4.5vw, 3.5rem);
+  gap: var(--space-4);
+  margin-bottom: clamp(1.5rem, 2.75vw, 2.25rem);
 }
 
 @media (min-width: 768px) {
   .aotms-film__header {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
 }
 
@@ -37,9 +48,21 @@
   max-width: 680px;
 }
 
+.aotms-film__header .type-eyebrow {
+  color: var(--palette-gold-soft);
+}
+
+.aotms-film__header .type-h1 {
+  color: var(--text-on-dark);
+}
+
+.aotms-film__header .type-lead {
+  color: var(--text-on-dark-muted);
+}
+
 .aotms-film__title-accent {
   font-style: italic;
-  color: var(--palette-gold-deep);
+  color: var(--palette-gold-soft);
 }
 
 .aotms-film__divider {
@@ -52,11 +75,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  max-width: 44ch;
+  max-width: 38ch;
 }
 
 @media (min-width: 768px) {
   .aotms-film__supporting-col {
+    justify-self: end;
     align-items: flex-end;
     text-align: right;
   }
@@ -66,10 +90,10 @@
 .aotms-film__frame {
   position: relative;
   padding: clamp(8px, 1.3vw, 16px);
-  background-color: var(--bg-primary);
-  border: var(--border-gold-hairline);
+  background-color: var(--bg-ivory);
+  border: 1px solid rgba(217, 191, 120, 0.56);
   border-radius: var(--radius-xs);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 22px 48px -18px rgba(17, 47, 43, 0.55);
   transition:
     box-shadow var(--duration-slow) var(--ease-silk),
     border-color var(--duration-slow) var(--ease-silk);
@@ -119,7 +143,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 240px;
+  max-height: min(54vh, 480px);
+  min-height: 200px;
   overflow: hidden;
   background-color: var(--bg-champagne);
 }
@@ -222,6 +247,21 @@
   background-color: var(--bg-champagne);
   border-color: var(--accent-gold);
   color: var(--palette-gold-deep);
+}
+
+@media (max-width: 639px) {
+  .aotms-film__caption-bar {
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-2);
+    padding: 0.55rem 0.75rem;
+    gap: var(--space-2);
+  }
+
+  .aotms-film__expand-btn {
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

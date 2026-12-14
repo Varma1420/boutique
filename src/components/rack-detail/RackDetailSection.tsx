@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUp, Heart, ShoppingBag, ZoomIn, ZoomOut } from 'lucide-react';
 import { Container, Section } from '@/components/layout';
 import { Button, GoldDivider } from '@/components/ui';
 import type { RackSareeItem } from '@/components/the-rack';
+import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import '@/styles/rack-detail.css';
 
@@ -32,6 +33,18 @@ export function RackDetailSection({
   const [isZoomed, setIsZoomed] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { isWishlisted, toggleWishlist, addToBag, getBagQuantity } = useBoutiqueStore();
+
+  const detailProduct = {
+    id: selectedItem.id,
+    name: selectedItem.name,
+    collection: 'The Silk Room',
+    imageSrc: selectedItem.primaryImage.src,
+    archiveCode: selectedItem.archiveCode,
+    sectionHref: '#rack-detail',
+  };
+  const wishlisted = isWishlisted(selectedItem.id);
+  const bagQty = getBagQuantity(selectedItem.id);
 
   useEffect(() => {
     setActiveViewIndex(0);
@@ -81,7 +94,7 @@ export function RackDetailSection({
     <Section
       id="rack-detail"
       surface="white"
-      spacing="default"
+      spacing="compact"
       className="aotms-detail"
       aria-labelledby="rack-detail-heading"
     >
@@ -183,9 +196,7 @@ export function RackDetailSection({
             </button>
 
             <div className="aotms-detail__heading-block" aria-live="polite">
-              <span className="type-eyebrow">
-                The Silk Room — Piece {selectedItem.indexLabel} of 0{items.length}
-              </span>
+              <span className="type-eyebrow">The Silk Room</span>
               <AnimatePresence mode="wait">
                 <motion.h2
                   key={selectedItem.id}
@@ -263,7 +274,42 @@ export function RackDetailSection({
             </div>
 
             <div className="aotms-detail__actions">
-              <Button variant="outline" size="md" onClick={onBackToRack}>
+              <Button
+                variant="gold"
+                size="md"
+                className="aotms-detail__cta-curve"
+                icon={<ShoppingBag size={16} strokeWidth={1.6} />}
+                iconPosition="left"
+                onClick={() => addToBag(detailProduct)}
+              >
+                {bagQty > 0 ? `Add Another (${bagQty} in Bag)` : 'Add to Bag'}
+              </Button>
+
+              <Button
+                variant="ivory"
+                size="md"
+                className="aotms-detail__cta-curve"
+                aria-pressed={wishlisted}
+                icon={
+                  <Heart
+                    size={16}
+                    strokeWidth={1.6}
+                    fill={wishlisted ? '#D4AF37' : 'none'}
+                    color={wishlisted ? '#8C7035' : 'currentColor'}
+                  />
+                }
+                iconPosition="left"
+                onClick={() => toggleWishlist(detailProduct)}
+              >
+                {wishlisted ? 'Wishlisted' : 'Save to Wishlist'}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="md"
+                className="aotms-detail__cta-curve"
+                onClick={onBackToRack}
+              >
                 Return to The Rack
               </Button>
             </div>

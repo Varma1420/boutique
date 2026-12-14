@@ -1,16 +1,21 @@
 /* ==========================================================================
    AOTMS — Try the Look ("Find Your Signature Look.")
-   Balanced Split Editorial Layout with Full-Composition Portrait & Compact Grid
+   Warm Champagne & Sand Beige Editorial Backdrop with Prominent Three-Layer Card
    ========================================================================== */
 
 .aotms-try {
   background:
     radial-gradient(
-      ellipse 70% 55% at 22% 45%,
-      rgba(247, 241, 227, 0.72) 0%,
-      rgba(255, 254, 250, 0) 70%
+      ellipse 72% 58% at 24% 48%,
+      rgba(248, 243, 232, 0.65) 0%,
+      rgba(232, 221, 200, 0) 70%
     ),
-    var(--bg-ivory);
+    linear-gradient(
+      180deg,
+      var(--bg-champagne) 0%,
+      var(--bg-royal-cream) 52%,
+      rgba(215, 197, 162, 0.45) 100%
+    );
   overflow-x: clip;
 }
 
@@ -23,7 +28,7 @@
   gap: var(--space-3);
   max-width: 680px;
   margin-inline: auto;
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  margin-bottom: clamp(1.25rem, 2.5vw, 1.85rem);
 }
 
 .aotms-try__title-accent {
@@ -40,46 +45,48 @@
   max-width: 48ch;
 }
 
-/* Balanced Editorial Showcase Grid (~45% Model Portrait / ~55% Saree Grid on Desktop) */
+/* Balanced Editorial Showcase Grid (Prominent ~48% Model Portrait / ~52% Grid on Desktop) */
 .aotms-try__showcase {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
-  max-width: 1080px;
+  max-width: 1200px;
   margin-inline: auto;
 }
 
 @media (min-width: 768px) {
   .aotms-try__showcase {
-    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
-    gap: clamp(1.75rem, 3.25vw, 3.25rem);
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
+    gap: clamp(1.75rem, 3.2vw, 3rem);
     align-items: center;
   }
 }
 
-/* Reduced Model Portrait Stage (Preserves Full Head-to-Hem Composition) */
+/* Enlarged Model Portrait Stage (Preserves Complete 2:3 Saree Composition) */
 .aotms-try__stage-col {
   width: 100%;
-  max-width: 300px;
+  max-width: min(100%, 340px);
   margin-inline: auto;
 }
 
 @media (min-width: 768px) {
   .aotms-try__stage-col {
-    max-width: 340px;
+    max-width: min(100%, 390px, calc(72vh * 2 / 3));
   }
 }
 
 @media (min-width: 1024px) {
   .aotms-try__stage-col {
-    max-width: 390px;
+    max-width: min(100%, 455px, calc(74vh * 2 / 3));
   }
 }
 
 .aotms-try__stage {
   position: relative;
-  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
   background-color: var(--bg-primary);
   border: var(--border-gold-hairline);
   border-radius: var(--radius-xs);
@@ -98,10 +105,9 @@
   position: relative;
   width: 100%;
   aspect-ratio: 2 / 3;
-  max-height: 64vh;
   margin-inline: auto;
   overflow: hidden;
-  background-color: var(--bg-champagne);
+  background-color: var(--bg-ivory);
 }
 
 .aotms-try__stage-motion {
@@ -121,48 +127,23 @@
   transform: scale(1.025);
 }
 
-/* Subtle Translucent Ivory Caption Badge on Portrait */
-.aotms-try__stage-badge {
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 0.6rem 0.85rem;
-  background-color: rgba(255, 254, 250, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: var(--border-gold-hairline);
-  border-radius: var(--radius-xs);
+/* Dedicated Product Name Label Underneath Photograph Inside Outer Frame */
+.aotms-try__stage-label {
+  width: 100%;
+  margin-top: 10px;
+  padding: 0.85rem 1rem;
+  background-color: var(--bg-royal-cream);
+  border-top: var(--border-gold-subtle);
+  text-align: center;
 }
 
-.aotms-try__stage-badge-left {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.aotms-try__stage-badge-name {
+.aotms-try__stage-label-name {
+  display: block;
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: clamp(1.15rem, 1.55vw, 1.35rem);
   font-weight: 500;
+  line-height: 1.25;
   color: var(--text-heading);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.aotms-try__stage-badge-count {
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-gold-accessible);
-  flex-shrink: 0;
 }
 
 /* Selector Panel */
@@ -341,6 +322,74 @@
 
 .aotms-try__thumb--active .aotms-try__thumb-name {
   color: var(--palette-gold-deep);
+}
+
+.aotms-try__store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.aotms-try__bag-btn,
+.aotms-try__wish-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    box-shadow var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-try__bag-btn {
+  flex: 1 1 180px;
+  background-color: var(--accent-gold);
+  border: 1px solid var(--accent-gold);
+  color: var(--palette-charcoal-deep);
+}
+
+.aotms-try__bag-btn:hover {
+  background-color: var(--accent-gold-hover);
+  border-color: var(--accent-gold-hover);
+  color: var(--palette-ivory);
+  box-shadow: var(--shadow-gold-glow);
+}
+
+.aotms-try__wish-btn {
+  flex: 1 1 160px;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-hairline);
+  color: var(--text-heading);
+}
+
+.aotms-try__wish-btn:hover,
+.aotms-try__wish-btn--active {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+}
+
+@media (max-width: 767px) {
+  .aotms-try__panel-bar {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .aotms-try__bag-btn,
+  .aotms-try__wish-btn {
+    flex: 1 1 145px;
+    padding: 0.6rem 0.9rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
