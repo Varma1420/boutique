@@ -1,0 +1,338 @@
+/* ==========================================================================
+   AOTMS Phase 4 — The Muse Reels ("Moments of Silk & Tradition.")
+   Royal Ivory Editorial Portrait Gallery + Enlarged Image Viewer
+   ========================================================================== */
+
+.aotms-reels {
+  background-color: var(--bg-ivory);
+  overflow-x: clip;
+}
+
+.aotms-reels__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-bottom: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+@media (min-width: 768px) {
+  .aotms-reels__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+}
+
+.aotms-reels__heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 640px;
+}
+
+.aotms-reels__title-accent {
+  font-style: italic;
+  color: var(--palette-gold-deep);
+}
+
+.aotms-reels__header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .aotms-reels__header-right {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+.aotms-reels__subtitle {
+  max-width: 40ch;
+}
+
+/* Rail Scroll Controls for Mobile / Tablet */
+.aotms-reels__rail-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (min-width: 1120px) {
+  .aotms-reels__rail-controls {
+    display: none;
+  }
+}
+
+.aotms-reels__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-hairline);
+  border-radius: 50%;
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-reels__nav-btn:hover {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+  color: var(--palette-gold-deep);
+  transform: translateY(-1px);
+}
+
+/* Responsive Gallery Track: Horizontal Swipe on Mobile/Tablet, 5-Column Grid on Desktop */
+.aotms-reels__track {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--space-4);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.5) rgba(247, 241, 227, 0.7);
+}
+
+@media (min-width: 1120px) {
+  .aotms-reels__track {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+}
+
+/* Portrait Reel Card */
+.aotms-reel-card {
+  position: relative;
+  flex: 0 0 min(72vw, 255px);
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  padding: 7px;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-silk),
+    box-shadow var(--duration-base) var(--ease-silk),
+    border-color var(--duration-base) var(--ease-silk);
+}
+
+@media (min-width: 768px) {
+  .aotms-reel-card {
+    flex: 0 0 245px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .aotms-reel-card {
+    flex: initial;
+    width: 100%;
+  }
+}
+
+.aotms-reel-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-gold);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.aotms-reel-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-champagne);
+}
+
+.aotms-reel-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  transition:
+    opacity var(--duration-slow) var(--ease-silk),
+    transform 0.9s var(--ease-editorial);
+}
+
+.aotms-reel-card:hover .aotms-reel-card__img {
+  transform: scale(1.05);
+}
+
+.aotms-reel-card__expand {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 254, 250, 0.88);
+  border: var(--border-gold-hairline);
+  color: var(--text-heading);
+  opacity: 0.85;
+  transition:
+    opacity var(--duration-fast) var(--ease-silk),
+    background-color var(--duration-fast) var(--ease-silk),
+    transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-reel-card:hover .aotms-reel-card__expand {
+  opacity: 1;
+  background-color: var(--bg-champagne);
+  transform: scale(1.06);
+}
+
+.aotms-reel-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+}
+
+.aotms-reel-card__index {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--text-gold-accessible);
+}
+
+.aotms-reel-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+.aotms-reel-card__subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Shared Enlarged Editorial Image Viewer Modal (Muse Film & Muse Reels)
+   ========================================================================== */
+
+.aotms-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: rgba(41, 37, 31, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.aotms-lightbox__dialog {
+  width: min(94vw, 560px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-ivory);
+  border: var(--border-gold-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 28px 64px -18px rgba(29, 26, 21, 0.45);
+}
+
+.aotms-lightbox__dialog--wide {
+  width: min(94vw, 1080px);
+}
+
+.aotms-lightbox__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.aotms-lightbox__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-champagne);
+  border: var(--border-gold-subtle);
+  overflow: hidden;
+}
+
+.aotms-lightbox__img {
+  max-height: 72vh;
+  width: 100%;
+  object-fit: contain;
+}
+
+.aotms-lightbox__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.aotms-lightbox__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.aotms-lightbox__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-hairline);
+  border-radius: 50%;
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-lightbox__icon-btn:hover {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aotms-reel-card,
+  .aotms-reel-card__img,
+  .aotms-reel-card__expand,
+  .aotms-reels__nav-btn,
+  .aotms-lightbox__icon-btn {
+    transition: none !important;
+  }
+
+  .aotms-reel-card:hover,
+  .aotms-reel-card:hover .aotms-reel-card__img {
+    transform: none !important;
+  }
+}

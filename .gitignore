@@ -1,0 +1,15 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+*.local
+
+# Vite & TypeScript caches
+.vite
+*.tsbuildinfo
+
+# Editor & OS files
+.DS_Store
+Thumbs.db

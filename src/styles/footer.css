@@ -1,0 +1,177 @@
+/* ==========================================================================
+   AOTMS Phase 5 — Premium Boutique Footer
+   Bright Royal Ivory & Warm White Backdrop + Antique Gold Dividers
+   ========================================================================== */
+
+.aotms-footer {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--bg-ivory) 0%,
+    var(--bg-primary) 100%
+  );
+  border-top: var(--border-gold-hairline);
+  padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  overflow-x: clip;
+}
+
+.aotms-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+@media (min-width: 640px) {
+  .aotms-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+}
+
+@media (min-width: 1024px) {
+  .aotms-footer__grid {
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+
+/* Brand Column */
+.aotms-footer__brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.aotms-footer__brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.aotms-footer__brand-copy {
+  max-width: 34ch;
+  color: var(--text-body);
+}
+
+/* Navigation & Support Columns */
+.aotms-footer__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.aotms-footer__col-title {
+  margin-bottom: var(--space-1);
+}
+
+.aotms-footer__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.aotms-footer__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  color: var(--text-heading);
+  transition:
+    color var(--duration-fast) var(--ease-silk),
+    padding-left var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-footer__link::before {
+  content: '';
+  width: 0;
+  height: 1px;
+  margin-right: 0;
+  background-color: var(--accent-gold);
+  transition:
+    width var(--duration-base) var(--ease-silk),
+    margin-right var(--duration-base) var(--ease-silk);
+}
+
+.aotms-footer__link:hover {
+  color: var(--palette-gold-deep);
+}
+
+.aotms-footer__link:hover::before {
+  width: 14px;
+  margin-right: var(--space-2);
+}
+
+.aotms-footer__support-box {
+  padding: var(--space-4);
+  background-color: var(--bg-champagne);
+  border: var(--border-gold-subtle);
+  border-radius: var(--radius-xs);
+}
+
+.aotms-footer__divider {
+  margin-block: clamp(2.25rem, 4.5vw, 3.25rem) var(--space-6);
+}
+
+/* Bottom Bar */
+.aotms-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .aotms-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.aotms-footer__top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-hairline);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-footer__top-btn:hover {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+  color: var(--palette-gold-deep);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aotms-footer__link,
+  .aotms-footer__link::before,
+  .aotms-footer__top-btn {
+    transition: none !important;
+  }
+
+  .aotms-footer__top-btn:hover {
+    transform: none !important;
+  }
+}

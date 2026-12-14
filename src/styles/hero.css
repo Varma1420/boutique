@@ -1,0 +1,508 @@
+/* ==========================================================================
+   AOTMS Hero Section, Royal Ivory Silk Curtains & Infinite Gold Ticker
+   ========================================================================== */
+
+.aotms-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg-ivory);
+}
+
+/* Background Showroom Photography Layer */
+.aotms-hero__media-wrap {
+  position: absolute;
+  inset: -4% 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.aotms-hero__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 28%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .aotms-hero__media {
+    object-position: 64% center;
+  }
+}
+
+/* Luminous Royal White & Ivory Veil — Keeps showroom richly visible while ensuring crisp contrast */
+.aotms-hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 250, 0.36) 0%,
+    rgba(255, 254, 250, 0.06) 32%,
+    rgba(255, 254, 250, 0.84) 64%,
+    rgba(255, 254, 250, 0.96) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .aotms-hero__veil {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 254, 250, 0.38) 0%,
+        rgba(255, 254, 250, 0) 22%
+      ),
+      linear-gradient(
+        96deg,
+        rgba(255, 254, 250, 0.93) 0%,
+        rgba(255, 254, 250, 0.8) 30%,
+        rgba(247, 241, 227, 0.42) 52%,
+        rgba(255, 254, 250, 0.05) 74%,
+        rgba(255, 254, 250, 0) 100%
+      );
+  }
+}
+
+/* Delicate Architectural Gold Framing Line on Wide Viewports */
+.aotms-hero__frame-accent {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .aotms-hero__frame-accent {
+    display: block;
+    position: absolute;
+    inset: 92px 2.25rem 72px;
+    z-index: 2;
+    pointer-events: none;
+    border-top: 1px solid rgba(212, 175, 55, 0.22);
+    border-left: 1px solid rgba(212, 175, 55, 0.26);
+  }
+}
+
+/* Editorial Content Stage */
+.aotms-hero__stage {
+  position: relative;
+  z-index: 4;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: flex-end;
+  padding-top: calc(70px + 3rem);
+  padding-bottom: clamp(2.5rem, 6vh, 4.5rem);
+}
+
+@media (min-width: 768px) {
+  .aotms-hero__stage {
+    align-items: center;
+    padding-top: calc(76px + 2.5rem);
+    padding-bottom: clamp(3rem, 7vh, 5rem);
+  }
+}
+
+.aotms-hero__content {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.aotms-hero__eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.aotms-hero__eyebrow-rule {
+  width: 32px;
+  height: 1px;
+  background-color: var(--accent-gold);
+}
+
+.aotms-hero__headline {
+  font-size: clamp(2.75rem, 7.5vw, 5.75rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-heading);
+}
+
+.aotms-hero__headline-accent {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--palette-gold-deep);
+}
+
+.aotms-hero__divider {
+  width: 100%;
+  max-width: 240px;
+}
+
+.aotms-hero__description {
+  max-width: 48ch;
+  color: var(--text-heading);
+  font-weight: 400;
+}
+
+/* CTA Group — Full Width Stacked on Mobile, Inline Row on Tablet/Desktop */
+.aotms-hero__actions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.aotms-hero__actions .aotms-btn {
+  width: 100%;
+}
+
+.aotms-hero__btn-arrow {
+  display: inline-flex;
+  transition: transform var(--duration-base) var(--ease-silk);
+}
+
+.aotms-btn:hover .aotms-hero__btn-arrow {
+  transform: translateX(4px);
+}
+
+@media (min-width: 640px) {
+  .aotms-hero__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: auto;
+    gap: var(--space-4);
+  }
+
+  .aotms-hero__actions .aotms-btn {
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   Royal Ivory & Champagne Silk Curtains Overlay
+   ========================================================================== */
+
+.aotms-curtains {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aotms-curtain {
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  width: 50.8%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #fffefa 0%,
+    #fcf8ee 34%,
+    #f7f1e3 72%,
+    #efe6d2 100%
+  );
+  will-change: transform;
+}
+
+.aotms-curtain--left {
+  left: -0.4%;
+  transform-origin: left center;
+  box-shadow:
+    inset -18px 0 36px -14px rgba(176, 154, 114, 0.24),
+    12px 0 36px -8px rgba(41, 37, 31, 0.14);
+}
+
+.aotms-curtain--right {
+  right: -0.4%;
+  transform-origin: right center;
+  box-shadow:
+    inset 18px 0 36px -14px rgba(176, 154, 114, 0.24),
+    -12px 0 36px -8px rgba(41, 37, 31, 0.14);
+}
+
+/* Realistic Multi-Frequency Vertical Silk Folds */
+.aotms-curtain__folds {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.72) 0px,
+      rgba(247, 241, 227, 0.25) 26px,
+      rgba(214, 198, 169, 0.34) 54px,
+      rgba(255, 254, 250, 0.85) 82px,
+      rgba(226, 212, 184, 0.28) 114px,
+      rgba(255, 255, 255, 0.72) 144px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(196, 176, 138, 0.16) 0px,
+      rgba(255, 254, 250, 0.45) 48px,
+      rgba(184, 155, 94, 0.12) 96px,
+      rgba(255, 254, 250, 0.35) 148px,
+      rgba(196, 176, 138, 0.16) 196px
+    );
+  opacity: 0.96;
+}
+
+/* Soft Specular Champagne-Silk Reflection Sweep */
+.aotms-curtain__sheen {
+  position: absolute;
+  inset: -10% -25%;
+  background: linear-gradient(
+    114deg,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(255, 254, 250, 0.56) 44%,
+    rgba(247, 241, 227, 0.34) 52%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  mix-blend-mode: soft-light;
+  will-change: transform;
+}
+
+/* Subtle Mulberry Silk Cross-Weave Micro Texture */
+.aotms-curtain__weave {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(184, 155, 94, 0.025) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(184, 155, 94, 0.02) 4px
+  );
+  opacity: 0.85;
+}
+
+/* Embroidered Antique-Gold Inner Zari Borders Along Center Seam */
+.aotms-curtain__zari-border {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(22px, 2.8vw, 38px);
+  background: linear-gradient(
+    90deg,
+    rgba(247, 241, 227, 0.6) 0%,
+    rgba(232, 217, 168, 0.32) 50%,
+    rgba(247, 241, 227, 0.6) 100%
+  );
+}
+
+.aotms-curtain__zari-border--left {
+  right: 0;
+  border-left: 1px solid rgba(184, 155, 94, 0.55);
+  border-right: 1.5px solid rgba(212, 175, 55, 0.8);
+}
+
+.aotms-curtain__zari-border--right {
+  left: 0;
+  border-left: 1.5px solid rgba(212, 175, 55, 0.8);
+  border-right: 1px solid rgba(184, 155, 94, 0.55);
+}
+
+.aotms-curtain__zari-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Center Closed-Curtain Branding & Scroll Cue */
+.aotms-curtain-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5.5rem 1.5rem 2.5rem;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 254, 250, 0.82) 0%,
+    rgba(255, 254, 250, 0.42) 26%,
+    rgba(255, 254, 250, 0) 56%
+  );
+}
+
+.aotms-curtain-intro__top-line {
+  width: 1px;
+  height: clamp(24px, 4vh, 42px);
+  margin-bottom: var(--space-4);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.8) 100%);
+}
+
+.aotms-curtain-intro__brand {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 5.2vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.aotms-curtain-intro__sub {
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--palette-gold-deep);
+}
+
+.aotms-curtain-intro__rule {
+  width: 88px;
+  height: 1px;
+  margin-block: var(--space-5);
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0) 0%,
+    rgba(212, 175, 55, 0.85) 50%,
+    rgba(212, 175, 55, 0) 100%
+  );
+}
+
+.aotms-curtain-intro__cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.aotms-curtain-intro__cue-text {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.aotms-curtain-intro__cue-line {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(180deg, var(--accent-gold) 0%, rgba(212, 175, 55, 0) 100%);
+  transform-origin: top center;
+  animation: aotms-cue-breathe 2.2s var(--ease-silk) infinite;
+}
+
+@keyframes aotms-cue-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleY(0.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* ==========================================================================
+   Infinite Horizontal Gold Ticker
+   ========================================================================== */
+
+.aotms-ticker {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 254, 250, 0.96) 0%,
+    rgba(247, 241, 227, 0.97) 50%,
+    rgba(255, 254, 250, 0.96) 100%
+  );
+  border-top: 1px solid rgba(212, 175, 55, 0.52);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.42);
+  padding-block: 0.85rem;
+}
+
+.aotms-ticker__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: aotms-ticker-scroll 34s linear infinite;
+}
+
+.aotms-ticker:hover .aotms-ticker__track,
+.aotms-ticker:focus-within .aotms-ticker__track {
+  animation-play-state: paused;
+}
+
+.aotms-ticker__group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.aotms-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  padding-right: clamp(1.25rem, 2.5vw, 2.25rem);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--palette-gold-deep);
+}
+
+.aotms-ticker__sep {
+  width: 1px;
+  height: 11px;
+  background-color: rgba(212, 175, 55, 0.65);
+  flex-shrink: 0;
+}
+
+@keyframes aotms-ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aotms-curtains {
+    display: none !important;
+  }
+
+  .aotms-hero__reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .aotms-curtain-intro__cue-line {
+    animation: none !important;
+  }
+
+  .aotms-ticker__track {
+    animation: none !important;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .aotms-ticker__group[aria-hidden='true'] {
+    display: none;
+  }
+}

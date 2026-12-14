@@ -1,0 +1,302 @@
+/* ==========================================================================
+   AOTMS — The AOTMS Archive: Six Moods
+   Pure White Editorial Backdrop + Proportioned Golden Temple Arches
+   ========================================================================== */
+
+.aotms-moods {
+  background-color: var(--bg-primary);
+  overflow-x: clip;
+}
+
+/* Editorial Header Split Row */
+.aotms-moods__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1020px;
+  margin-inline: auto;
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-gold-subtle);
+}
+
+@media (min-width: 768px) {
+  .aotms-moods__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+}
+
+.aotms-moods__heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 660px;
+}
+
+.aotms-moods__eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.aotms-moods__eyebrow-rule {
+  width: 28px;
+  height: 1px;
+  background-color: var(--accent-gold);
+}
+
+.aotms-moods__title {
+  color: var(--text-heading);
+}
+
+.aotms-moods__title-gold {
+  display: inline-block;
+  font-style: italic;
+  background: linear-gradient(
+    118deg,
+    var(--palette-gold-deep) 0%,
+    var(--accent-gold) 42%,
+    var(--accent-gold-hover) 74%,
+    var(--palette-gold-deep) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aotms-moods__supporting-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .aotms-moods__supporting-wrap {
+    align-items: flex-end;
+    text-align: right;
+    flex-shrink: 0;
+  }
+}
+
+.aotms-moods__supporting {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.4;
+  color: var(--text-body);
+}
+
+/* Proportioned 3x2 Desktop / 2-Col Tablet & Mobile / 1-Col Narrow Fallback */
+.aotms-moods__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  max-width: 1020px;
+  margin-inline: auto;
+  margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+@media (max-width: 419px) {
+  .aotms-moods__grid {
+    max-width: 300px;
+  }
+}
+
+@media (min-width: 420px) {
+  .aotms-moods__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .aotms-moods__grid {
+    gap: 2.5rem 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .aotms-moods__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2.25rem, 3.8vw, 3.25rem) clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+}
+
+/* ==========================================================================
+   Golden Temple Arch Card
+   ========================================================================== */
+
+.aotms-arch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 315px;
+  margin-inline: auto;
+  will-change: transform;
+}
+
+.aotms-arch-card__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+
+.aotms-arch-card__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 500;
+  transition:
+    transform var(--duration-slow) var(--ease-silk),
+    filter var(--duration-slow) var(--ease-silk);
+}
+
+/* Soft Champagne Luminous Backing Aura */
+.aotms-arch-card__aura {
+  position: absolute;
+  inset: 10% 8% 4%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(247, 241, 227, 0.85) 0%,
+    rgba(212, 175, 55, 0.16) 52%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease-silk);
+}
+
+.aotms-arch-card__clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bg-champagne);
+}
+
+/* Inner photo box fits cleanly below the apex curve so model heads stay uncropped */
+.aotms-arch-card__photo-box {
+  position: absolute;
+  top: 7.8%;
+  left: 6.25%;
+  width: 87.5%;
+  height: 89%;
+  overflow: hidden;
+}
+
+.aotms-arch-card__img-wrap {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.aotms-arch-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  transition:
+    opacity var(--duration-slow) var(--ease-silk),
+    transform 0.9s var(--ease-editorial);
+}
+
+.aotms-arch-card__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.aotms-arch-card__link:hover .aotms-arch-card__frame,
+.aotms-arch-card__link:focus-visible .aotms-arch-card__frame {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 18px 34px rgba(212, 175, 55, 0.24));
+}
+
+.aotms-arch-card__link:hover .aotms-arch-card__aura,
+.aotms-arch-card__link:focus-visible .aotms-arch-card__aura {
+  opacity: 0.95;
+}
+
+.aotms-arch-card__link:hover .aotms-arch-card__img,
+.aotms-arch-card__link:focus-visible .aotms-arch-card__img {
+  transform: scale(1.05);
+}
+
+/* Arch Card Meta Caption */
+.aotms-arch-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding-inline: var(--space-2);
+}
+
+.aotms-arch-card__index {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--text-gold-accessible);
+}
+
+.aotms-arch-card__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.65vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-heading);
+  transition: color var(--duration-base) var(--ease-silk);
+}
+
+.aotms-arch-card__tagline {
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.aotms-arch-card__rule {
+  width: 32px;
+  height: 1px;
+  margin-top: var(--space-2);
+  background-color: rgba(212, 175, 55, 0.55);
+  transition:
+    width var(--duration-base) var(--ease-silk),
+    background-color var(--duration-base) var(--ease-silk);
+}
+
+.aotms-arch-card__link:hover .aotms-arch-card__title,
+.aotms-arch-card__link:focus-visible .aotms-arch-card__title {
+  color: var(--palette-gold-deep);
+}
+
+.aotms-arch-card__link:hover .aotms-arch-card__rule,
+.aotms-arch-card__link:focus-visible .aotms-arch-card__rule {
+  width: 64px;
+  background-color: var(--accent-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aotms-arch-card,
+  .aotms-arch-card__frame,
+  .aotms-arch-card__img,
+  .aotms-arch-card__rule {
+    transition: none !important;
+  }
+
+  .aotms-arch-card__link:hover .aotms-arch-card__frame,
+  .aotms-arch-card__link:hover .aotms-arch-card__img {
+    transform: none !important;
+  }
+}

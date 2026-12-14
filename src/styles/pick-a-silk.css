@@ -1,0 +1,280 @@
+/* ==========================================================================
+   AOTMS — Section 1: Pick a Silk ("Discover the Art of Silk.")
+   Pure White Backdrop + GSAP Scroll-Controlled Horizontal Gallery
+   ========================================================================== */
+
+.aotms-pick {
+  background:
+    radial-gradient(
+      ellipse 72% 52% at 50% 56%,
+      rgba(247, 241, 227, 0.68) 0%,
+      rgba(255, 255, 255, 0) 74%
+    ),
+    var(--bg-primary);
+  overflow-x: clip;
+}
+
+@media (min-width: 1024px) {
+  .aotms-pick {
+    padding-block: 0;
+  }
+
+  .aotms-pick__pin-wrap {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(5rem, 8vh, 6.25rem) clamp(2rem, 4vh, 3rem);
+  }
+}
+
+.aotms-pick__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  max-width: 680px;
+  margin-inline: auto;
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.aotms-pick__title-accent {
+  font-style: italic;
+  color: var(--palette-gold-deep);
+}
+
+.aotms-pick__divider {
+  width: 100%;
+  max-width: 220px;
+}
+
+.aotms-pick__subtitle {
+  max-width: 48ch;
+}
+
+/* Horizontal Showcase Viewport & Rail */
+.aotms-pick__viewport {
+  --pick-slide-width: min(82vw, 410px);
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-block: var(--space-4);
+  scrollbar-width: none;
+}
+
+.aotms-pick__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .aotms-pick__viewport {
+    --pick-slide-width: clamp(360px, 38vw, 490px);
+    overflow: hidden;
+    scroll-snap-type: none;
+    padding-block: var(--space-5);
+  }
+}
+
+.aotms-pick__rail {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  padding-inline: calc(50vw - var(--pick-slide-width) / 2);
+  will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .aotms-pick__rail {
+    padding-inline: calc(50% - var(--pick-slide-width) / 2);
+  }
+}
+
+.aotms-pick__slide {
+  flex: 0 0 var(--pick-slide-width);
+  scroll-snap-align: center;
+  padding: 9px;
+  background-color: var(--bg-primary);
+  border: var(--border-gold-subtle);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transform: scale(0.88);
+  opacity: 0.62;
+  transition:
+    transform 0.55s var(--ease-silk),
+    opacity 0.55s var(--ease-silk),
+    border-color var(--duration-base) var(--ease-silk),
+    box-shadow var(--duration-base) var(--ease-silk);
+}
+
+.aotms-pick__slide--active {
+  transform: scale(1);
+  opacity: 1;
+  border-color: var(--accent-gold);
+  box-shadow:
+    0 22px 48px -18px rgba(41, 37, 31, 0.16),
+    0 0 0 1px rgba(212, 175, 55, 0.42);
+}
+
+.aotms-pick__slide:not(.aotms-pick__slide--active):hover {
+  opacity: 0.88;
+  border-color: rgba(212, 175, 55, 0.65);
+}
+
+.aotms-pick__slide-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background-color: var(--bg-champagne);
+}
+
+.aotms-pick__slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: transform 0.85s var(--ease-editorial);
+}
+
+.aotms-pick__slide--active:hover .aotms-pick__slide-img {
+  transform: scale(1.04);
+}
+
+/* Thin Antique-Gold Scroll Progress Hairline & Controls */
+.aotms-pick__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.aotms-pick__progress-track {
+  width: min(86vw, 420px);
+  height: 2px;
+  background-color: rgba(184, 155, 94, 0.22);
+  overflow: hidden;
+}
+
+.aotms-pick__progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-gold-hover), var(--accent-gold));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ease-silk);
+}
+
+.aotms-pick__nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  width: 100%;
+  max-width: 560px;
+}
+
+.aotms-pick__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background-color: var(--bg-ivory);
+  border: var(--border-gold-hairline);
+  border-radius: 50%;
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-pick__nav-btn:hover {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+  color: var(--palette-gold-deep);
+  transform: translateY(-1px);
+}
+
+.aotms-pick__active-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 180px;
+}
+
+.aotms-pick__active-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+/* Silk Selector Pills (Dot-Free) */
+.aotms-pick__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.aotms-pick__swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  background-color: var(--bg-ivory);
+  border: var(--border-gold-subtle);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-body);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    box-shadow var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-pick__swatch-btn:hover {
+  border-color: var(--accent-gold);
+  background-color: var(--bg-champagne);
+}
+
+.aotms-pick__swatch-btn--active {
+  background-color: var(--bg-champagne);
+  border-color: var(--accent-gold);
+  color: var(--text-heading);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aotms-pick__slide,
+  .aotms-pick__slide-img,
+  .aotms-pick__nav-btn,
+  .aotms-pick__swatch-btn,
+  .aotms-pick__progress-fill {
+    transition: none !important;
+  }
+
+  .aotms-pick__slide--active:hover .aotms-pick__slide-img {
+    transform: none !important;
+  }
+}
