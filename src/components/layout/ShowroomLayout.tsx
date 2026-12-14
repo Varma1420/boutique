@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SmoothScrollProvider } from '@/components/motion';
 import { BagDrawer, StoreToast, WishlistDrawer } from '@/components/store';
+import { AdaptiveCursor } from '@/components/ui';
 import { Navbar } from './Navbar';
 
 interface ShowroomLayoutProps {
@@ -31,6 +32,7 @@ export function ShowroomLayout({ children, flushTop = false }: ShowroomLayoutPro
         <WishlistDrawer />
         <BagDrawer />
         <StoreToast />
+        <AdaptiveCursor />
       </div>
     </SmoothScrollProvider>
   );

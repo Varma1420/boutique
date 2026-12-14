@@ -1,0 +1,241 @@
+/* ==========================================================================
+   AOTMS — Premium Adaptive Chameleon Cursor
+   Fine-pointer desktop only; automatically disabled on touch / reduced motion.
+   Never intercepts pointer events, scrolling, dragging, or text selection.
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.aotms-cursor-active,
+  html.aotms-cursor-active
+    *:not(input):not(textarea):not(select):not([contenteditable='true']) {
+    cursor: none !important;
+  }
+
+  html.aotms-cursor-active input,
+  html.aotms-cursor-active textarea,
+  html.aotms-cursor-active select,
+  html.aotms-cursor-active [contenteditable='true'] {
+    cursor: auto !important;
+  }
+}
+
+.aotms-cursor {
+  --cursor-ring-color: #c5a34d;
+  --cursor-ring-fill: rgba(23, 63, 54, 0.08);
+  --cursor-core-color: #173f36;
+  --cursor-label-color: #f3ebdd;
+  --cursor-surface: rgba(23, 63, 54, 0.92);
+  --cursor-glow: 0 0 16px rgba(197, 163, 77, 0.28), 0 0 10px rgba(23, 63, 54, 0.14);
+  --cursor-ripple-color: rgba(197, 163, 77, 0.72);
+  --cursor-click-bg: rgba(242, 235, 220, 0.94);
+  --cursor-click-border: rgba(197, 163, 77, 0.8);
+  --cursor-click-text: #13312a;
+  --cursor-click-shadow: 0 8px 22px -6px rgba(41, 37, 31, 0.22), 0 0 12px rgba(197, 163, 77, 0.24);
+
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  user-select: none;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aotms-cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.aotms-cursor[data-mode='hidden'] {
+  opacity: 0;
+}
+
+/* Adaptive Chameleon Surface Palettes */
+/* Ivory / Champagne (#F3EBDD / #F8F3E8 / #E8DDC8) -> Emerald cursor with antique-gold outline */
+.aotms-cursor[data-tone='on-ivory'] {
+  --cursor-ring-color: #c5a34d;
+  --cursor-ring-fill: rgba(23, 63, 54, 0.08);
+  --cursor-core-color: #173f36;
+  --cursor-label-color: #f3ebdd;
+  --cursor-surface: rgba(23, 63, 54, 0.92);
+  --cursor-glow: 0 0 16px rgba(197, 163, 77, 0.28), 0 0 10px rgba(23, 63, 54, 0.14);
+  --cursor-ripple-color: rgba(197, 163, 77, 0.72);
+}
+
+/* Deep Emerald (#173F36) & dark surfaces -> Ivory cursor with antique-gold outline */
+.aotms-cursor[data-tone='on-emerald'] {
+  --cursor-ring-color: #c5a34d;
+  --cursor-ring-fill: rgba(243, 235, 221, 0.1);
+  --cursor-core-color: #f3ebdd;
+  --cursor-label-color: #173f36;
+  --cursor-surface: rgba(243, 235, 221, 0.94);
+  --cursor-glow: 0 0 18px rgba(197, 163, 77, 0.32), 0 0 8px rgba(243, 235, 221, 0.18);
+  --cursor-ripple-color: rgba(197, 163, 77, 0.78);
+}
+
+/* Antique Gold (#C5A34D) -> Emerald cursor with ivory outline */
+.aotms-cursor[data-tone='on-gold'] {
+  --cursor-ring-color: #f3ebdd;
+  --cursor-ring-fill: rgba(23, 63, 54, 0.14);
+  --cursor-core-color: #173f36;
+  --cursor-label-color: #f3ebdd;
+  --cursor-surface: rgba(23, 63, 54, 0.94);
+  --cursor-glow: 0 0 18px rgba(243, 235, 221, 0.38);
+  --cursor-ripple-color: rgba(243, 235, 221, 0.75);
+}
+
+/* Position Carriers (driven directly via translate3d at 60fps) */
+.aotms-cursor__ring-pos,
+.aotms-cursor__dot-pos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Outer Trailing Ring */
+.aotms-cursor__ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%) scale(1);
+  border-radius: 50%;
+  border: 1.25px solid var(--cursor-ring-color);
+  background-color: var(--cursor-ring-fill);
+  box-shadow: var(--cursor-glow);
+  transition:
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.24s ease;
+}
+
+/* Context-Sensitive Modes */
+.aotms-cursor[data-mode='view'] .aotms-cursor__ring {
+  width: 66px;
+  height: 66px;
+  background: transparent;
+  background-color: transparent;
+  border: 1px solid rgba(226, 208, 164, 0.72);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mix-blend-mode: normal;
+}
+
+.aotms-cursor[data-mode='view'] .aotms-cursor__label {
+  color: #000000;
+  font-weight: 600;
+}
+
+.aotms-cursor[data-mode='drag'] .aotms-cursor__ring {
+  width: 68px;
+  height: 68px;
+  background-color: var(--cursor-surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.aotms-cursor[data-mode='click'] .aotms-cursor__ring {
+  width: 58px;
+  height: 58px;
+  background-color: var(--cursor-click-bg);
+  border-color: var(--cursor-click-border);
+  box-shadow: var(--cursor-click-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.aotms-cursor[data-mode='click'] .aotms-cursor__label {
+  color: var(--cursor-click-text);
+}
+
+.aotms-cursor[data-pressed='true'] .aotms-cursor__ring {
+  transform: translate(-50%, -50%) scale(0.88);
+}
+
+/* Micro Context Label */
+.aotms-cursor__label {
+  font-family: var(--font-sans);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cursor-label-color);
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+
+.aotms-cursor[data-mode='view'] .aotms-cursor__label,
+.aotms-cursor[data-mode='drag'] .aotms-cursor__label,
+.aotms-cursor[data-mode='click'] .aotms-cursor__label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Crisp Central Dot */
+.aotms-cursor__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  background-color: var(--cursor-core-color);
+  box-shadow: 0 0 6px rgba(197, 163, 77, 0.22);
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aotms-cursor[data-mode='view'] .aotms-cursor__dot,
+.aotms-cursor[data-mode='drag'] .aotms-cursor__dot,
+.aotms-cursor[data-mode='click'] .aotms-cursor__dot {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+}
+
+/* Gold Click Ripple Layer */
+.aotms-cursor__ripples {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.aotms-cursor__ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.25px solid var(--cursor-ripple-color);
+  box-shadow: 0 0 12px rgba(197, 163, 77, 0.28);
+  pointer-events: none;
+  animation: aotms-cursor-ripple 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes aotms-cursor-ripple {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.1);
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .aotms-cursor {
+    display: none !important;
+  }
+}
