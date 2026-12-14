@@ -11,6 +11,7 @@ interface MoodCollectionItem {
   readonly title: string;
   readonly tagline: string;
   readonly assetId: (typeof AOTMS_ASSETS.sixMoods)[number]['id'];
+  readonly objectPosition: string;
 }
 
 const SIX_MOOD_COLLECTIONS: readonly MoodCollectionItem[] = [
@@ -19,36 +20,42 @@ const SIX_MOOD_COLLECTIONS: readonly MoodCollectionItem[] = [
     title: 'Wedding Edit',
     tagline: 'Bridal crimson & pure gold zari',
     assetId: 'mood-wedding',
+    objectPosition: '46% 0%',
   },
   {
     indexLabel: '02',
     title: 'Kanchipuram Icons',
     tagline: 'Mulberry silk & temple borders',
     assetId: 'mood-kanchipuram',
+    objectPosition: '43% 0%',
   },
   {
     indexLabel: '03',
     title: 'Banarasi Heirlooms',
     tagline: 'Ivory luminosity & brocade artistry',
     assetId: 'mood-classic',
+    objectPosition: '49% 0%',
   },
   {
     indexLabel: '04',
     title: 'Temple Classics',
     tagline: 'Sacred motifs in emerald & gold',
     assetId: 'mood-temple',
+    objectPosition: '48% 0%',
   },
   {
     indexLabel: '05',
     title: 'Heritage Collection',
     tagline: 'Sunlit turmeric weaves & korvai',
     assetId: 'mood-heritage',
+    objectPosition: '50% 0%',
   },
   {
     indexLabel: '06',
     title: 'Pastel Dreams',
     tagline: 'Soft rose silk & gossamer pallu',
     assetId: 'mood-pastel',
+    objectPosition: '50% 0%',
   },
 ];
 
@@ -100,7 +107,7 @@ export function SixMoodsSection() {
 
       gsap.fromTo(
         imgWraps,
-        { scale: 1.09 },
+        { scale: 1.04 },
         {
           scale: 1,
           duration: 1.05,
@@ -142,7 +149,7 @@ export function SixMoodsSection() {
       if (imgWraps.length > 0) {
         gsap.fromTo(
           imgWraps,
-          { yPercent: -2.5 },
+          { yPercent: 0 },
           {
             yPercent: 2.5,
             ease: 'none',
@@ -198,6 +205,7 @@ export function SixMoodsSection() {
               indexLabel={item.indexLabel}
               title={item.title}
               tagline={item.tagline}
+              objectPosition={item.objectPosition}
               image={resolveSixMoodAsset(item.assetId)}
             />
           ))}

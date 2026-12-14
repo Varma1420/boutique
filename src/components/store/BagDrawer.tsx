@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
 import '@/styles/store-drawers.css';
@@ -20,6 +20,7 @@ export function BagDrawer() {
     bagCount,
     updateBagQuantity,
     removeFromBag,
+    returnToCollection,
   } = useBoutiqueStore();
 
   const isOpen = activeDrawer === 'bag';
@@ -66,29 +67,48 @@ export function BagDrawer() {
           }}
         >
           <motion.aside
-            className="aotms-store-drawer"
+            className="aotms-store-drawer aotms-store-drawer--bag"
             initial={shouldReduceMotion ? false : { x: 40, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { x: 40, opacity: 0 }}
             transition={{ duration: 0.28, ease: SILK_EASE }}
           >
-            <div className="aotms-store-drawer__header">
+            <div className="aotms-store-drawer__header aotms-store-drawer__header--stacked">
+              <div className="aotms-store-drawer__top-bar">
+                <motion.button
+                  type="button"
+                  className="aotms-store-drawer__back-btn"
+                  aria-label="Back to The Silk Room collection"
+                  onClick={returnToCollection}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: SILK_EASE }}
+                >
+                  <ArrowLeft
+                    size={14}
+                    strokeWidth={1.75}
+                    className="aotms-store-drawer__back-icon"
+                    aria-hidden="true"
+                  />
+                  <span>Back to Collection</span>
+                </motion.button>
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="aotms-store-drawer__close"
+                  aria-label="Close shopping bag"
+                  onClick={closeDrawer}
+                >
+                  <X size={18} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+              </div>
+
               <div className="aotms-store-drawer__title-group">
                 <span className="type-eyebrow">Your Selection</span>
                 <h2 className="type-h3">
                   Shopping Bag ({bagCount})
                 </h2>
               </div>
-
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="aotms-store-drawer__close"
-                aria-label="Close shopping bag"
-                onClick={closeDrawer}
-              >
-                <X size={18} strokeWidth={1.6} aria-hidden="true" />
-              </button>
             </div>
 
             <div className="aotms-store-drawer__body">
@@ -105,7 +125,7 @@ export function BagDrawer() {
                     variant="gold"
                     size="md"
                     className="aotms-store-drawer__cta"
-                    onClick={closeDrawer}
+                    onClick={returnToCollection}
                   >
                     Continue Shopping
                   </Button>
@@ -197,7 +217,7 @@ export function BagDrawer() {
                   size="md"
                   fullWidth
                   className="aotms-store-drawer__cta"
-                  onClick={closeDrawer}
+                  onClick={returnToCollection}
                 >
                   Continue Shopping
                 </Button>

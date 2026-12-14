@@ -51,6 +51,11 @@ interface BoutiqueStoreValue {
   openBag: () => void;
   closeDrawer: () => void;
 
+  setRackScrollLeft: (left: number) => void;
+  getRackScrollLeft: () => number;
+  registerRackRestorer: (fn: ((left: number) => void) | null) => void;
+  returnToCollection: () => void;
+
   feedback: StoreFeedback | null;
   dismissFeedback: () => void;
 }
@@ -110,6 +115,27 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
   const [activeDrawer, setActiveDrawer] = useState<DrawerKind>(null);
   const [feedback, setFeedback] = useState<StoreFeedback | null>(null);
   const timerRef = useRef<number | null>(null);
+  const rackScrollLeftRef = useRef(0);
+  const rackRestorerRef = useRef<((left: number) => void) | null>(null);
+  const activeDrawerRef = useRef<DrawerKind>(null);
+  const ignoringPopRef = useRef(false);
+
+  activeDrawerRef.current = activeDrawer;
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (ignoringPopRef.current) {
+        ignoringPopRef.current = false;
+        return;
+      }
+      if (activeDrawerRef.current === 'bag' && window.history.state?.aotmsDrawer !== 'bag') {
+        setActiveDrawer(null);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const showFeedback = useCallback((next: StoreFeedback) => {
     setFeedback(next);
@@ -260,8 +286,56 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const openWishlist = useCallback(() => setActiveDrawer('wishlist'), []);
-  const openBag = useCallback(() => setActiveDrawer('bag'), []);
-  const closeDrawer = useCallback(() => setActiveDrawer(null), []);
+
+  const openBag = useCallback(() => {
+    if (typeof window !== 'undefined' && window.history.state?.aotmsDrawer !== 'bag') {
+      const baseState =
+        window.history.state && typeof window.history.state === 'object'
+          ? window.history.state
+          : {};
+      window.history.pushState({ ...baseState, aotmsDrawer: 'bag' }, '');
+    }
+    setActiveDrawer('bag');
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    const wasBag = activeDrawerRef.current === 'bag';
+    setActiveDrawer(null);
+    if (wasBag && typeof window !== 'undefined' && window.history.state?.aotmsDrawer === 'bag') {
+      ignoringPopRef.current = true;
+      window.history.back();
+    }
+  }, []);
+
+  const setRackScrollLeft = useCallback((left: number) => {
+    rackScrollLeftRef.current = left;
+  }, []);
+
+  const getRackScrollLeft = useCallback(() => rackScrollLeftRef.current, []);
+
+  const registerRackRestorer = useCallback((fn: ((left: number) => void) | null) => {
+    rackRestorerRef.current = fn;
+  }, []);
+
+  const returnToCollection = useCallback(() => {
+    closeDrawer();
+    if (typeof window === 'undefined') return;
+
+    window.requestAnimationFrame(() => {
+      const rackEl = document.getElementById('the-rack');
+      if (rackEl) {
+        const rect = rackEl.getBoundingClientRect();
+        if (rect.top < -80 || rect.bottom < 160 || rect.top > window.innerHeight * 0.65) {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          rackEl.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+      }
+      rackRestorerRef.current?.(rackScrollLeftRef.current);
+    });
+  }, [closeDrawer]);
 
   const wishlistCount = wishlist.length;
   const bagCount = useMemo(
@@ -287,6 +361,10 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
       openWishlist,
       openBag,
       closeDrawer,
+      setRackScrollLeft,
+      getRackScrollLeft,
+      registerRackRestorer,
+      returnToCollection,
       feedback,
       dismissFeedback,
     }),
@@ -307,6 +385,10 @@ export function BoutiqueStoreProvider({ children }: { children: ReactNode }) {
       openWishlist,
       openBag,
       closeDrawer,
+      setRackScrollLeft,
+      getRackScrollLeft,
+      registerRackRestorer,
+      returnToCollection,
       feedback,
       dismissFeedback,
     ],

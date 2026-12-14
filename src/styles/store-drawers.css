@@ -34,6 +34,163 @@
   border-bottom: var(--border-gold-subtle);
 }
 
+.aotms-store-drawer__header--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.aotms-store-drawer__top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.aotms-store-drawer__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0.4rem 0.9rem;
+  background-color: #f5efe2;
+  border: 1px solid #c7a34a;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #173f35;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk),
+    box-shadow var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-store-drawer__back-btn:hover {
+  background-color: #e8d8b8;
+  border-color: #c7a34a;
+  box-shadow: 0 6px 16px -10px rgba(23, 63, 53, 0.25);
+}
+
+.aotms-store-drawer__back-icon {
+  transition: transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-store-drawer__back-btn:hover .aotms-store-drawer__back-icon {
+  transform: translateX(-2px);
+}
+
+/* Scoped Royal Emerald, Warm Ivory & Champagne Theme for Shopping Bag Drawer */
+.aotms-store-drawer--bag {
+  background-color: #f5efe2;
+  border-left: 1px solid rgba(199, 163, 74, 0.62);
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__header,
+.aotms-store-drawer--bag .aotms-store-drawer__footer {
+  background-color: #faf5ea;
+  border-color: rgba(199, 163, 74, 0.42);
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__title-group .type-eyebrow,
+.aotms-store-drawer--bag .aotms-store-drawer__summary-row .type-eyebrow {
+  color: #244b3d;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__title-group .type-h3,
+.aotms-store-drawer--bag .aotms-store-drawer__summary-row .type-h4,
+.aotms-store-drawer--bag .aotms-store-empty .type-h4,
+.aotms-store-drawer--bag .aotms-store-item__name {
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__close {
+  background-color: #e8d8b8;
+  border-color: rgba(199, 163, 74, 0.65);
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__close:hover {
+  background-color: #173f35;
+  border-color: #c7a34a;
+  color: #f5efe2;
+}
+
+.aotms-store-drawer--bag .aotms-store-empty {
+  background-color: #e8d8b8;
+  border: 1px solid rgba(199, 163, 74, 0.45);
+}
+
+.aotms-store-drawer--bag .aotms-store-empty__icon {
+  background-color: #f5efe2;
+  border-color: #c7a34a;
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-store-item {
+  background-color: #faf5ea;
+  border: 1px solid rgba(199, 163, 74, 0.42);
+}
+
+.aotms-store-drawer--bag .aotms-store-item__media {
+  padding: 4px;
+  background-color: #e8d8b8;
+  border: 1px solid rgba(199, 163, 74, 0.48);
+}
+
+.aotms-store-drawer--bag .aotms-store-item__img {
+  object-fit: contain;
+  object-position: center center;
+}
+
+.aotms-store-drawer--bag .aotms-store-item__collection {
+  color: #244b3d;
+}
+
+.aotms-store-drawer--bag .aotms-qty {
+  background-color: #f5efe2;
+  border-color: rgba(199, 163, 74, 0.6);
+}
+
+.aotms-store-drawer--bag .aotms-qty__btn,
+.aotms-store-drawer--bag .aotms-qty__val {
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-qty__btn:hover {
+  background-color: #e8d8b8;
+}
+
+.aotms-store-drawer--bag .aotms-store-item__remove-btn {
+  color: #244b3d;
+}
+
+.aotms-store-drawer--bag .aotms-store-item__remove-btn:hover {
+  background-color: #e8d8b8;
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__notice {
+  background-color: #e8d8b8;
+  border-left: 2px solid #c7a34a;
+  color: #173f35;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__cta {
+  background-color: #173f35;
+  border-color: #c7a34a;
+  color: #f5efe2;
+}
+
+.aotms-store-drawer--bag .aotms-store-drawer__cta:hover {
+  background-color: #244b3d;
+  border-color: #c7a34a;
+  color: #f5efe2;
+}
+
 .aotms-store-drawer__title-group {
   display: flex;
   flex-direction: column;
@@ -333,9 +490,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .aotms-store-drawer__close,
+  .aotms-store-drawer__back-btn,
+  .aotms-store-drawer__back-icon,
   .aotms-qty__btn,
   .aotms-store-item__text-btn,
   .aotms-store-item__remove-btn {
     transition: none !important;
+  }
+
+  .aotms-store-drawer__back-btn:hover .aotms-store-drawer__back-icon {
+    transform: none !important;
   }
 }

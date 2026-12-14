@@ -7,6 +7,7 @@ export interface TempleArchCardProps {
   title: string;
   tagline: string;
   image: ImageAsset;
+  objectPosition?: string;
   href?: string;
 }
 
@@ -19,6 +20,7 @@ export function TempleArchCard({
   title,
   tagline,
   image,
+  objectPosition = '50% 0%',
   href = '#the-rack',
 }: TempleArchCardProps) {
   const rawId = useId().replace(/:/g, '');
@@ -41,7 +43,7 @@ export function TempleArchCard({
         <div className="aotms-arch-card__frame">
           <div className="aotms-arch-card__aura" aria-hidden="true" />
 
-          {/* Normalized objectBoundingBox clipPath matching the fuller inner ogee arch */}
+          {/* Normalized objectBoundingBox clipPath matching the refined fuller inner ogee arch */}
           <svg
             aria-hidden="true"
             width="0"
@@ -50,7 +52,7 @@ export function TempleArchCard({
           >
             <defs>
               <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-                <path d="M 0.0625 0.968 L 0.0625 0.324 Q 0.0625 0.3 0.0719 0.282 C 0.0969 0.234 0.1688 0.182 0.2844 0.144 C 0.3781 0.11 0.4594 0.098 0.5 0.08 C 0.5406 0.098 0.6219 0.11 0.7156 0.144 C 0.8313 0.182 0.9031 0.234 0.9281 0.282 Q 0.9375 0.3 0.9375 0.324 L 0.9375 0.968 Z" />
+                <path d="M 0.0625 0.968 L 0.0625 0.272 C 0.0625 0.188 0.1938 0.108 0.3781 0.088 C 0.4469 0.08 0.4844 0.072 0.5 0.062 C 0.5156 0.072 0.5531 0.08 0.6219 0.088 C 0.8063 0.108 0.9375 0.188 0.9375 0.272 L 0.9375 0.968 Z" />
               </clipPath>
             </defs>
           </svg>
@@ -70,7 +72,7 @@ export function TempleArchCard({
                   decoding="async"
                   onLoad={() => setLoaded(true)}
                   className="aotms-arch-card__img"
-                  style={{ opacity: loaded ? 1 : 0 }}
+                  style={{ opacity: loaded ? 1 : 0, objectPosition }}
                 />
               </div>
             </div>
@@ -94,20 +96,20 @@ export function TempleArchCard({
 
             {/* Top Kalasha & Lotus Temple Finial */}
             <path
-              d="M 160 4 L 164 10 L 160 16 L 156 10 Z"
+              d="M 160 1 L 163.5 6.5 L 160 12 L 156.5 6.5 Z"
               fill="#D4AF37"
               stroke={`url(#${goldStrokeId})`}
               strokeWidth="0.7"
             />
-            <circle cx="160" cy="20" r="3" fill="#FFFEFA" stroke={`url(#${goldStrokeId})`} strokeWidth="1.15" />
+            <circle cx="160" cy="15.5" r="2.6" fill="#FFFEFA" stroke={`url(#${goldStrokeId})`} strokeWidth="1.15" />
             <path
-              d="M 149 28 Q 154 22 160 22 Q 166 22 171 28"
+              d="M 149 21 Q 154 16.5 160 16.5 Q 166 16.5 171 21"
               stroke={`url(#${goldStrokeId})`}
               strokeWidth="1.1"
               strokeLinecap="round"
             />
             <path
-              d="M 142 30 Q 151 26 160 30 Q 169 26 178 30"
+              d="M 142 23 Q 151 19.5 160 22 Q 169 19.5 178 23"
               stroke={`url(#${goldStrokeId})`}
               strokeWidth="0.9"
               strokeLinecap="round"
@@ -115,14 +117,14 @@ export function TempleArchCard({
 
             {/* Outer Fuller Ogee Temple Arch Silhouette */}
             <path
-              d="M 12 492 L 12 160 Q 12 148 15 138 C 24 112 48 84 86 64 C 118 46 146 40 160 30 C 174 40 202 46 234 64 C 272 84 296 112 305 138 Q 308 148 308 160 L 308 492 Z"
+              d="M 12 492 L 12 134 C 12 88 56 46 118 36 C 142 32 154 28 160 22 C 166 28 178 32 202 36 C 264 46 308 88 308 134 L 308 492 Z"
               stroke={`url(#${goldStrokeId})`}
               strokeWidth="1.35"
             />
 
             {/* Inner Filigree Arch Border */}
             <path
-              d="M 20 484 L 20 162 Q 20 150 23 141 C 31 117 54 91 91 72 C 121 55 147 49 160 40 C 173 49 199 55 229 72 C 266 91 289 117 297 141 Q 300 150 300 162 L 300 484 Z"
+              d="M 20 484 L 20 136 C 20 94 62 54 121 44 C 143 40 155 36 160 31 C 165 36 177 40 199 44 C 258 54 300 94 300 136 L 300 484 Z"
               stroke={`url(#${goldStrokeId})`}
               strokeWidth="0.9"
               strokeOpacity="0.82"
