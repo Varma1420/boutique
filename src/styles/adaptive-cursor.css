@@ -109,13 +109,12 @@
   background-color: var(--cursor-ring-fill);
   box-shadow: var(--cursor-glow);
   transition:
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 0.24s ease;
+    width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Context-Sensitive Modes */
@@ -142,10 +141,11 @@
   height: 96px;
   transform: translate(-50%, -50%);
   overflow: hidden;
+  contain: layout style;
   background-color: transparent;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aotms-cursor__mirror-host {
@@ -155,7 +155,6 @@
   transform-origin: 0 0;
   pointer-events: none;
   text-align: left;
-  will-change: transform;
 }
 
 .aotms-cursor__glass-sheen {

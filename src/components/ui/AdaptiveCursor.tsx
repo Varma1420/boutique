@@ -394,9 +394,13 @@ function collectScrollablePairs(
 function buildSanitizedClone(source: Element): {
   cloneEl: HTMLElement;
   scrollPairs: Array<[Element, Element]>;
+  origRail: HTMLElement | null;
+  cloneRail: HTMLElement | null;
+  needsSettleRefresh: boolean;
 } {
   const rect = source.getBoundingClientRect();
   const cloneEl = source.cloneNode(true) as HTMLElement;
+  let needsSettleRefresh = false;
 
   if (source.tagName === 'SECTION') {
     cloneEl.querySelectorAll('[role="dialog"]').forEach((dialog) => {
@@ -418,6 +422,35 @@ function buildSanitizedClone(source: Element): {
     });
 
   cloneEl.setAttribute('aria-hidden', 'true');
+
+  const origImgs = source.querySelectorAll('img');
+  const cloneImgs = cloneEl.querySelectorAll('img');
+  const imgCount = Math.min(origImgs.length, cloneImgs.length);
+  for (let i = 0; i < imgCount; i++) {
+    const origImg = origImgs[i];
+    const cloneImg = cloneImgs[i];
+    cloneImg.loading = 'eager';
+    if (origImg.complete && origImg.naturalWidth > 0) {
+      const opacity = window.getComputedStyle(origImg).opacity;
+      if (opacity && opacity !== '0') {
+        cloneImg.style.opacity = opacity;
+      }
+    } else {
+      needsSettleRefresh = true;
+    }
+  }
+
+  if (!needsSettleRefresh) {
+    const animatedNodes = source.querySelectorAll(
+      '.aotms-reveal, .aotms-arch-card, .aotms-reel-card, .aotms-film__frame, .aotms-hero__reveal-item',
+    );
+    for (const node of animatedNodes) {
+      if (parseFloat(window.getComputedStyle(node).opacity) < 0.98) {
+        needsSettleRefresh = true;
+        break;
+      }
+    }
+  }
 
   if (source.classList.contains('aotms-pick__pin-wrap')) {
     const parentSection = source.closest('section');
@@ -443,7 +476,14 @@ function buildSanitizedClone(source: Element): {
   cloneEl.style.height = `${rect.height.toFixed(2)}px`;
 
   const scrollPairs = collectScrollablePairs(source, cloneEl);
-  return { cloneEl, scrollPairs };
+  const origRail = source.classList.contains('aotms-pick__pin-wrap')
+    ? source.querySelector<HTMLElement>('.aotms-pick__rail')
+    : null;
+  const cloneRail = origRail
+    ? cloneEl.querySelector<HTMLElement>('.aotms-pick__rail')
+    : null;
+
+  return { cloneEl, scrollPairs, origRail, cloneRail, needsSettleRefresh };
 }
 
 function isDraggableHorizontalContainer(el: Element): boolean {
@@ -530,13 +570,16 @@ export function AdaptiveCursor() {
     let dotY = -100;
     let ringX = -100;
     let ringY = -100;
+    let latestPointerTarget: Element | null = null;
+    let pointerDirty = false;
+    let scrollDirty = false;
+    let rectDirty = true;
 
     let rafId: number | null = null;
-    let lastFrameTime = 0;
-    let scrollRafId: number | null = null;
     let toneDebounceTimer: number | null = null;
     let hoverResampleTimer: number | null = null;
     let postInteractionTimers: number[] = [];
+    let settleTimers: number[] = [];
     let lastSampleTime = 0;
     let lastSampledElement: Element | null = null;
     let currentTone: CursorTone = 'on-ivory';
@@ -547,8 +590,13 @@ export function AdaptiveCursor() {
     let mirrorSourceEl: Element | null = null;
     let mirrorCloneEl: HTMLElement | null = null;
     let mirrorScrollPairs: Array<[Element, Element]> = [];
+    let cachedOrigRail: HTMLElement | null = null;
+    let cachedCloneRail: HTMLElement | null = null;
+    let cachedSrcRect: { left: number; top: number; width: number; height: number } | null = null;
     let mirrorObserver: MutationObserver | null = null;
+    let rootObserver: MutationObserver | null = null;
     let mirrorRefreshTimer: number | null = null;
+    let mediaLoadTimer: number | null = null;
     let resizeTimer: number | null = null;
     let lensActive = false;
 
@@ -570,6 +618,21 @@ export function AdaptiveCursor() {
       }
     };
 
+    const clearMediaLoadTimer = () => {
+      if (mediaLoadTimer !== null) {
+        window.clearTimeout(mediaLoadTimer);
+        mediaLoadTimer = null;
+      }
+    };
+
+    const clearSettleTimers = () => {
+      if (settleTimers.length === 0) return;
+      for (const timerId of settleTimers) {
+        window.clearTimeout(timerId);
+      }
+      settleTimers = [];
+    };
+
     const disconnectMirrorObserver = () => {
       if (mirrorObserver) {
         mirrorObserver.disconnect();
@@ -579,17 +642,23 @@ export function AdaptiveCursor() {
 
     const clearMirror = () => {
       clearMirrorRefreshTimer();
+      clearMediaLoadTimer();
+      clearSettleTimers();
       disconnectMirrorObserver();
       mirrorSourceEl = null;
       mirrorCloneEl = null;
       mirrorScrollPairs = [];
+      cachedOrigRail = null;
+      cachedCloneRail = null;
+      cachedSrcRect = null;
+      rectDirty = true;
       if (mirrorHostRef.current) {
         mirrorHostRef.current.replaceChildren();
       }
       setLensActive(false);
     };
 
-    const syncMirrorTransform = () => {
+    const syncMirrorTransform = (syncScrollState: boolean) => {
       const hostEl = mirrorHostRef.current;
       if (
         !isMagnifierMode(currentMode) ||
@@ -602,40 +671,50 @@ export function AdaptiveCursor() {
         return;
       }
 
-      for (const [origEl, cloneNode] of mirrorScrollPairs) {
-        if (cloneNode.scrollLeft !== origEl.scrollLeft) {
-          cloneNode.scrollLeft = origEl.scrollLeft;
+      if (syncScrollState) {
+        for (const [origEl, cloneNode] of mirrorScrollPairs) {
+          if (cloneNode.scrollLeft !== origEl.scrollLeft) {
+            cloneNode.scrollLeft = origEl.scrollLeft;
+          }
+          if (cloneNode.scrollTop !== origEl.scrollTop) {
+            cloneNode.scrollTop = origEl.scrollTop;
+          }
         }
-        if (cloneNode.scrollTop !== origEl.scrollTop) {
-          cloneNode.scrollTop = origEl.scrollTop;
+
+        if (
+          cachedOrigRail &&
+          cachedCloneRail &&
+          cachedCloneRail.style.transform !== cachedOrigRail.style.transform
+        ) {
+          cachedCloneRail.style.transform = cachedOrigRail.style.transform;
         }
       }
 
-      if (mirrorSourceEl.classList.contains('aotms-pick__pin-wrap')) {
-        const origRail = mirrorSourceEl.querySelector<HTMLElement>('.aotms-pick__rail');
-        const cloneRail = mirrorCloneEl.querySelector<HTMLElement>('.aotms-pick__rail');
-        if (origRail && cloneRail && cloneRail.style.transform !== origRail.style.transform) {
-          cloneRail.style.transform = origRail.style.transform;
+      if (rectDirty || !cachedSrcRect) {
+        const box = mirrorSourceEl.getBoundingClientRect();
+        if (box.width < 1 || box.height < 1) {
+          setLensActive(false);
+          return;
         }
+        const curW = parseFloat(mirrorCloneEl.style.width) || 0;
+        const curH = parseFloat(mirrorCloneEl.style.height) || 0;
+        if (Math.abs(curW - box.width) > 0.5) {
+          mirrorCloneEl.style.width = `${box.width.toFixed(2)}px`;
+        }
+        if (Math.abs(curH - box.height) > 0.5) {
+          mirrorCloneEl.style.height = `${box.height.toFixed(2)}px`;
+        }
+        cachedSrcRect = {
+          left: box.left,
+          top: box.top,
+          width: box.width,
+          height: box.height,
+        };
+        rectDirty = false;
       }
 
-      const srcRect = mirrorSourceEl.getBoundingClientRect();
-      if (srcRect.width < 1 || srcRect.height < 1) {
-        setLensActive(false);
-        return;
-      }
-
-      const curW = parseFloat(mirrorCloneEl.style.width) || 0;
-      const curH = parseFloat(mirrorCloneEl.style.height) || 0;
-      if (Math.abs(curW - srcRect.width) > 0.5) {
-        mirrorCloneEl.style.width = `${srcRect.width.toFixed(2)}px`;
-      }
-      if (Math.abs(curH - srcRect.height) > 0.5) {
-        mirrorCloneEl.style.height = `${srcRect.height.toFixed(2)}px`;
-      }
-
-      const tx = LENS_HALF - (ringX - srcRect.left) * LENS_ZOOM;
-      const ty = LENS_HALF - (ringY - srcRect.top) * LENS_ZOOM;
+      const tx = LENS_HALF - (ringX - cachedSrcRect.left) * LENS_ZOOM;
+      const ty = LENS_HALF - (ringY - cachedSrcRect.top) * LENS_ZOOM;
       hostEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${LENS_ZOOM})`;
       setLensActive(true);
     };
@@ -645,13 +724,37 @@ export function AdaptiveCursor() {
       if (!hostEl) return;
 
       clearMirrorRefreshTimer();
+      clearSettleTimers();
       disconnectMirrorObserver();
 
-      const { cloneEl, scrollPairs } = buildSanitizedClone(source);
+      const { cloneEl, scrollPairs, origRail, cloneRail, needsSettleRefresh } =
+        buildSanitizedClone(source);
       hostEl.replaceChildren(cloneEl);
       mirrorSourceEl = source;
       mirrorCloneEl = cloneEl;
       mirrorScrollPairs = scrollPairs;
+      cachedOrigRail = origRail;
+      cachedCloneRail = cloneRail;
+      cachedSrcRect = null;
+      rectDirty = true;
+
+      if (needsSettleRefresh) {
+        for (const delay of [350, 950]) {
+          const timerId = window.setTimeout(() => {
+            if (
+              enabled &&
+              visible &&
+              isMagnifierMode(currentMode) &&
+              mirrorSourceEl === source &&
+              source.isConnected
+            ) {
+              rebuildMirrorClone(source);
+              syncMirrorTransform(true);
+            }
+          }, delay);
+          settleTimers.push(timerId);
+        }
+      }
 
       mirrorObserver = new MutationObserver(() => {
         if (
@@ -674,9 +777,9 @@ export function AdaptiveCursor() {
             source.isConnected
           ) {
             rebuildMirrorClone(source);
-            syncMirrorTransform();
+            syncMirrorTransform(true);
           }
-        }, 120);
+        }, 110);
       });
 
       mirrorObserver.observe(source, {
@@ -780,69 +883,24 @@ export function AdaptiveCursor() {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
-      lastFrameTime = 0;
+      pointerDirty = false;
+      scrollDirty = false;
     };
 
-    const renderPositions = () => {
+    const renderCursorPositions = () => {
       if (ringPosRef.current) {
         ringPosRef.current.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
       }
       if (dotPosRef.current) {
         dotPosRef.current.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0)`;
       }
-      if (isMagnifierMode(currentMode) && mirrorSourceEl && mirrorCloneEl) {
-        syncMirrorTransform();
-      }
     };
 
-    const tick = (now: number) => {
-      if (!enabled || !visible) {
-        rafId = null;
-        lastFrameTime = 0;
-        return;
-      }
-
-      const dt = lastFrameTime > 0 ? Math.min(32, Math.max(4, now - lastFrameTime)) : 16.667;
-      lastFrameTime = now;
-      const frameScale = dt / 16.667;
-
-      const dotEase = 1 - Math.pow(1 - 0.52, frameScale);
-      const ringEase = 1 - Math.pow(1 - 0.17, frameScale);
-
-      dotX += (mouseX - dotX) * dotEase;
-      dotY += (mouseY - dotY) * dotEase;
-      ringX += (mouseX - ringX) * ringEase;
-      ringY += (mouseY - ringY) * ringEase;
-
-      renderPositions();
-
-      if (
-        Math.abs(mouseX - ringX) < 0.15 &&
-        Math.abs(mouseY - ringY) < 0.15 &&
-        Math.abs(mouseX - dotX) < 0.15 &&
-        Math.abs(mouseY - dotY) < 0.15
-      ) {
-        dotX = mouseX;
-        dotY = mouseY;
-        ringX = mouseX;
-        ringY = mouseY;
-        renderPositions();
-        rafId = null;
-        lastFrameTime = 0;
-        return;
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const ensureLoop = () => {
-      if (rafId === null && enabled && visible) {
-        lastFrameTime = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    const sampleElement = (target: Element | null, immediateTone = false) => {
+    const sampleElement = (
+      target: Element | null,
+      immediateTone = false,
+      syncScrollState = false,
+    ) => {
       const now = performance.now();
       const ctx = resolveCursorContext(target, activeDrag);
       setMode(ctx.mode, ctx.label);
@@ -850,10 +908,16 @@ export function AdaptiveCursor() {
       if (isMagnifierMode(ctx.mode)) {
         const nextSource = resolveMirrorSource(target);
         if (nextSource) {
-          if (nextSource !== mirrorSourceEl || !mirrorCloneEl) {
+          if (
+            nextSource !== mirrorSourceEl ||
+            !mirrorCloneEl ||
+            !mirrorSourceEl.isConnected
+          ) {
             rebuildMirrorClone(nextSource);
+            syncMirrorTransform(true);
+          } else {
+            syncMirrorTransform(syncScrollState);
           }
-          syncMirrorTransform();
         } else {
           setLensActive(false);
         }
@@ -868,12 +932,16 @@ export function AdaptiveCursor() {
         hoverResampleTimer = window.setTimeout(() => {
           hoverResampleTimer = null;
           if (enabled && visible && currentMode === 'click') {
-            sampleAtPoint(mouseX, mouseY, true);
+            sampleAtPoint(mouseX, mouseY, true, false);
           }
         }, 200);
       }
 
-      if (immediateTone || elementChanged || now - lastSampleTime >= 50) {
+      if (
+        immediateTone ||
+        elementChanged ||
+        (ctx.mode === 'click' && now - lastSampleTime >= 80)
+      ) {
         lastSampledElement = target;
         lastSampleTime = now;
         const effectiveBg = sampleEffectiveBackground(target);
@@ -883,18 +951,65 @@ export function AdaptiveCursor() {
       }
     };
 
-    const sampleAtPoint = (x: number, y: number, immediateTone = false) => {
+    const sampleAtPoint = (
+      x: number,
+      y: number,
+      immediateTone = false,
+      syncScrollState = false,
+    ) => {
       const target = document.elementFromPoint(x, y);
-      sampleElement(target, immediateTone);
+      sampleElement(target, immediateTone, syncScrollState);
     };
 
-    const scheduleDeferredResample = () => {
+    const runFrame = () => {
+      rafId = null;
+      if (!enabled) return;
+
+      const hadPointer = pointerDirty;
+      const hadScroll = scrollDirty;
+      pointerDirty = false;
+      scrollDirty = false;
+
+      if (hadPointer) {
+        dotX = mouseX;
+        dotY = mouseY;
+        ringX = mouseX;
+        ringY = mouseY;
+        renderCursorPositions();
+
+        const targetEl =
+          latestPointerTarget && latestPointerTarget.isConnected
+            ? latestPointerTarget
+            : document.elementFromPoint(mouseX, mouseY);
+
+        if (!visible) {
+          visible = true;
+          sampleElement(targetEl, true, true);
+          document.documentElement.classList.add(ACTIVE_HTML_CLASS);
+          setRootAttr('data-visible', 'true');
+        } else {
+          sampleElement(targetEl, false, hadScroll);
+        }
+      } else if (hadScroll && visible) {
+        const targetEl = document.elementFromPoint(mouseX, mouseY);
+        sampleElement(targetEl, false, true);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (rafId === null && enabled) {
+        rafId = window.requestAnimationFrame(runFrame);
+      }
+    };
+
+    const scheduleDeferredResample = (delays: readonly number[] = [100, 280]) => {
       if (!enabled || !visible) return;
       clearPostInteractionTimers();
-      for (const delay of [120, 320]) {
+      for (const delay of delays) {
         const timerId = window.setTimeout(() => {
           if (enabled && visible) {
-            sampleAtPoint(mouseX, mouseY, true);
+            rectDirty = true;
+            sampleAtPoint(mouseX, mouseY, true, true);
           }
         }, delay);
         postInteractionTimers.push(timerId);
@@ -905,6 +1020,7 @@ export function AdaptiveCursor() {
       visible = false;
       activeDrag = false;
       dragOrigin = null;
+      latestPointerTarget = null;
       clearMirror();
       stopLoop();
       clearHoverResampleTimer();
@@ -912,10 +1028,6 @@ export function AdaptiveCursor() {
       if (resizeTimer !== null) {
         window.clearTimeout(resizeTimer);
         resizeTimer = null;
-      }
-      if (scrollRafId !== null) {
-        window.cancelAnimationFrame(scrollRafId);
-        scrollRafId = null;
       }
       if (toneDebounceTimer !== null) {
         window.clearTimeout(toneDebounceTimer);
@@ -944,11 +1056,10 @@ export function AdaptiveCursor() {
       if (!enabled || event.pointerType !== 'mouse') return;
       if (performance.now() - lastTouchTime < 600) return;
 
-      clearHoverResampleTimer();
-      clearPostInteractionTimers();
-
       mouseX = event.clientX;
       mouseY = event.clientY;
+      latestPointerTarget = event.target instanceof Element ? event.target : null;
+      pointerDirty = true;
 
       if (dragOrigin && !activeDrag) {
         const dx = mouseX - dragOrigin.x;
@@ -958,26 +1069,9 @@ export function AdaptiveCursor() {
         }
       }
 
-      const targetEl =
-        event.target instanceof Element
-          ? event.target
-          : document.elementFromPoint(mouseX, mouseY);
-
-      if (!visible) {
-        visible = true;
-        dotX = mouseX;
-        dotY = mouseY;
-        ringX = mouseX;
-        ringY = mouseY;
-        renderPositions();
-        sampleElement(targetEl, true);
-        document.documentElement.classList.add(ACTIVE_HTML_CLASS);
-        setRootAttr('data-visible', 'true');
-      } else {
-        sampleElement(targetEl, false);
-      }
-
-      ensureLoop();
+      clearHoverResampleTimer();
+      clearPostInteractionTimers();
+      scheduleFrame();
     };
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -1031,37 +1125,73 @@ export function AdaptiveCursor() {
       dragOrigin = null;
       setRootAttr('data-pressed', 'false');
       if (visible) {
-        sampleAtPoint(mouseX, mouseY, false);
+        rectDirty = true;
+        sampleAtPoint(mouseX, mouseY, false, true);
       }
     };
 
     const handleClick = () => {
-      scheduleDeferredResample();
+      scheduleDeferredResample([120, 320]);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        scheduleDeferredResample();
+        scheduleDeferredResample([120, 320]);
       }
     };
 
     const handleScroll = () => {
-      if (!enabled || !visible || scrollRafId !== null) return;
-      scrollRafId = window.requestAnimationFrame(() => {
-        scrollRafId = null;
-        if (enabled && visible) {
-          sampleAtPoint(mouseX, mouseY, false);
-          if (isMagnifierMode(currentMode)) {
-            syncMirrorTransform();
+      if (!enabled || !visible) return;
+      scrollDirty = true;
+      rectDirty = true;
+      scheduleFrame();
+    };
+
+    const handleNavigation = () => {
+      if (!enabled) return;
+      clearMirror();
+      if (visible) {
+        scheduleDeferredResample([80, 280, 650]);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        hideCursor();
+      } else if (enabled && visible) {
+        rectDirty = true;
+        scheduleDeferredResample([80, 240]);
+      }
+    };
+
+    const handleMediaLoad = (event: Event) => {
+      if (!enabled || !visible || !isMagnifierMode(currentMode) || !mirrorSourceEl) {
+        return;
+      }
+      const loadedEl = event.target;
+      if (loadedEl instanceof HTMLImageElement && mirrorSourceEl.contains(loadedEl)) {
+        clearMediaLoadTimer();
+        mediaLoadTimer = window.setTimeout(() => {
+          mediaLoadTimer = null;
+          if (
+            enabled &&
+            visible &&
+            isMagnifierMode(currentMode) &&
+            mirrorSourceEl &&
+            mirrorSourceEl.isConnected
+          ) {
+            rebuildMirrorClone(mirrorSourceEl);
+            syncMirrorTransform(true);
           }
-        }
-      });
+        }, 80);
+      }
     };
 
     const handleResize = () => {
       if (!enabled || !visible || !isMagnifierMode(currentMode) || !mirrorSourceEl) {
         return;
       }
+      rectDirty = true;
       if (resizeTimer !== null) {
         window.clearTimeout(resizeTimer);
       }
@@ -1075,7 +1205,7 @@ export function AdaptiveCursor() {
           mirrorSourceEl.isConnected
         ) {
           rebuildMirrorClone(mirrorSourceEl);
-          syncMirrorTransform();
+          syncMirrorTransform(true);
         }
       }, 150);
     };
@@ -1091,6 +1221,23 @@ export function AdaptiveCursor() {
     setRootAttr('data-visible', 'false');
     setRootAttr('data-lens', 'false');
 
+    const rootContainer = document.getElementById('top') ?? document.body;
+    const mainContainer = document.getElementById('main-content');
+    rootObserver = new MutationObserver(() => {
+      if (!enabled || !visible) return;
+      rectDirty = true;
+      if (mirrorSourceEl && !mirrorSourceEl.isConnected) {
+        clearMirror();
+      }
+      scheduleDeferredResample([80, 280]);
+    });
+    if (rootContainer) {
+      rootObserver.observe(rootContainer, { childList: true });
+    }
+    if (mainContainer && mainContainer !== rootContainer) {
+      rootObserver.observe(mainContainer, { childList: true });
+    }
+
     finePointerQuery.addEventListener('change', evaluateCapability);
     reducedMotionQuery.addEventListener('change', evaluateCapability);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -1099,14 +1246,22 @@ export function AdaptiveCursor() {
     window.addEventListener('pointercancel', handlePointerUp, { passive: true });
     window.addEventListener('click', handleClick, { passive: true });
     window.addEventListener('keydown', handleKeyDown, { passive: true });
+    window.addEventListener('hashchange', handleNavigation, { passive: true });
+    window.addEventListener('popstate', handleNavigation, { passive: true });
     window.addEventListener('blur', hideCursor);
     window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('load', handleMediaLoad, true);
     document.addEventListener('mouseleave', hideCursor);
 
     return () => {
       disableCursor();
+      if (rootObserver) {
+        rootObserver.disconnect();
+        rootObserver = null;
+      }
       finePointerQuery.removeEventListener('change', evaluateCapability);
       reducedMotionQuery.removeEventListener('change', evaluateCapability);
       window.removeEventListener('pointermove', handlePointerMove);
@@ -1115,10 +1270,14 @@ export function AdaptiveCursor() {
       window.removeEventListener('pointercancel', handlePointerUp);
       window.removeEventListener('click', handleClick);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('hashchange', handleNavigation);
+      window.removeEventListener('popstate', handleNavigation);
       window.removeEventListener('blur', hideCursor);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('load', handleMediaLoad, true);
       document.removeEventListener('mouseleave', hideCursor);
     };
   }, []);
