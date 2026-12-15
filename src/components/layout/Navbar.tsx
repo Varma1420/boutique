@@ -1,45 +1,80 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronRight, Heart, Menu, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import { Container } from './Container';
+import { MegaMenu } from './MegaMenu';
 import { Button } from '@/components/ui/Button';
 import { GoldDivider } from '@/components/ui/GoldDivider';
+import { MEGA_MENU_NAV, type NavCategoryConfig } from '@/config/womenCatalog';
 import { useBoutiqueStore } from '@/context/BoutiqueStoreContext';
-
-interface NavLinkItem {
-  readonly id: string;
-  readonly label: string;
-  readonly href: string;
-}
-
-const HERO_NAV_LINKS: readonly NavLinkItem[] = [
-  { id: 'hero', label: 'Home', href: '#hero' },
-  { id: 'six-moods', label: 'Collections', href: '#six-moods' },
-  { id: 'the-rack', label: 'The Rack', href: '#the-rack' },
-  { id: 'bridal', label: 'Bridal', href: '#bridal' },
-  { id: 'muse-film', label: 'Our Story', href: '#muse-film' },
-];
+import { useCatalogNavigation } from '@/context/CatalogNavigationContext';
 
 const DARK_SECTION_IDS = ['pick-a-silk', 'muse-film', 'bridal', 'footer'] as const;
 
 /**
  * Integrated full-width Royal Ivory / Deep Emerald translucent glass header.
- * Blends gently into light ivory/sand sections and adapts to emerald glass over rich dark sections,
- * staying strictly above the curtain layer (z-index: 120).
+ * Hosts the 8-category women's fashion navigation with editorial hover/click Mega Menus,
+ * responsive mobile category accordions, and live Wishlist & Shopping Bag controls.
  */
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [overDark, setOverDark] = useState(false);
-  const [activeId, setActiveId] = useState<string>('hero');
+  const [activeMegaId, setActiveMegaId] = useState<string | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string>('');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expandedMobileId, setExpandedMobileId] = useState<string | null>('sarees');
   const { wishlistCount, bagCount, activeDrawer, openWishlist, openBag } = useBoutiqueStore();
+  const { isNavbarVisible, navigateToCollection } = useCatalogNavigation();
   const shouldReduceMotion = useReducedMotion();
+
+  const headerRef = useRef<HTMLElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  const activeCategory: NavCategoryConfig | null =
+    MEGA_MENU_NAV.find((item) => item.id === activeMegaId && item.groups?.length) ?? null;
+
+  const cancelCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const closeMegaMenu = useCallback(() => {
+    cancelCloseTimer();
+    setActiveMegaId(null);
+  }, [cancelCloseTimer]);
+
+  const scheduleCloseMegaMenu = useCallback(() => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveMegaId(null);
+      closeTimerRef.current = null;
+    }, 140);
+  }, [cancelCloseTimer]);
+
+  const openMegaCategory = useCallback(
+    (item: NavCategoryConfig) => {
+      cancelCloseTimer();
+      if (!item.groups || item.groups.length === 0) {
+        setActiveMegaId(null);
+        return;
+      }
+      setActiveMegaId(item.id);
+      setActiveGroupId(item.groups[0].id);
+    },
+    [cancelCloseTimer],
+  );
+
+  useEffect(() => {
+    return () => cancelCloseTimer();
+  }, [cancelCloseTimer]);
+
   useEffect(() => {
     const syncHeaderState = () => {
-      const nextSection = document.getElementById('six-moods');
+      const nextSection = document.getElementById('shop-by-category') ?? document.getElementById('six-moods');
       if (nextSection) {
         setScrolled(nextSection.getBoundingClientRect().top <= 90);
       } else {
@@ -65,40 +100,37 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = HERO_NAV_LINKS.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') {
-      return;
+    if (!isNavbarVisible) {
+      closeMegaMenu();
+      setDrawerOpen(false);
     }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible?.target.id) {
-          setActiveId(visible.target.id);
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.35, 0.6],
-      },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
+  }, [closeMegaMenu, isNavbarVisible]);
 
   useEffect(() => {
-    if (!drawerOpen) {
-      return;
-    }
+    if (!activeMegaId) return;
+
+    const handlePointerDownOutside = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        closeMegaMenu();
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMegaMenu();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDownOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDownOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [activeMegaId, closeMegaMenu]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
 
     closeButtonRef.current?.focus();
 
@@ -126,40 +158,85 @@ export function Navbar() {
   return (
     <>
       <motion.header
+        ref={headerRef}
+        aria-hidden={!isNavbarVisible || undefined}
         className={[
           'aotms-navbar',
+          !isNavbarVisible ? 'aotms-navbar--hidden' : '',
           scrolled ? 'aotms-navbar--scrolled' : '',
-          overDark ? 'aotms-navbar--dark' : '',
+          overDark && !activeCategory ? 'aotms-navbar--dark' : '',
+          activeCategory ? 'aotms-navbar--mega-open' : '',
         ]
           .filter(Boolean)
           .join(' ')}
-        initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        initial={false}
+        animate={isNavbarVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -80 }}
+        transition={
+          shouldReduceMotion ? { duration: 0.12 } : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
+        }
+        onMouseLeave={scheduleCloseMegaMenu}
       >
         <Container size="wide">
           <div className="aotms-navbar__inner">
-            <a href="#hero" className="aotms-navbar__brand" aria-label="AOTMS Luxury Silk Sarees Home">
+            <a
+              href="#hero"
+              className="aotms-navbar__brand"
+              aria-label="AOTMS Luxury Silk Sarees Home"
+              onClick={closeMegaMenu}
+            >
               <span className="type-brand-mark">AOTMS</span>
             </a>
 
-            <nav className="aotms-navbar__links" aria-label="Primary Showroom Navigation">
-              {HERO_NAV_LINKS.map((item) => {
-                const isActive = activeId === item.id;
+            <nav className="aotms-navbar__links" aria-label="Women's Fashion Navigation">
+              {MEGA_MENU_NAV.map((item) => {
+                const hasMenu = Boolean(item.groups?.length);
+                const isOpen = activeMegaId === item.id;
+
+                if (!hasMenu) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      className="aotms-navbar__link"
+                      onMouseEnter={closeMegaMenu}
+                      onClick={closeMegaMenu}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                }
+
                 return (
-                  <a
+                  <button
                     key={item.id}
-                    href={item.href}
-                    aria-current={isActive ? 'location' : undefined}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
                     className={[
-                      'aotms-navbar__link',
-                      isActive ? 'aotms-navbar__link--active' : '',
+                      'aotms-navbar__link aotms-navbar__link-btn',
+                      isOpen ? 'aotms-navbar__link--active' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
+                    onMouseEnter={() => openMegaCategory(item)}
+                    onFocus={() => openMegaCategory(item)}
+                    onClick={() => {
+                      if (isOpen) {
+                        closeMegaMenu();
+                        if (item.target) navigateToCollection(item.target);
+                      } else {
+                        openMegaCategory(item);
+                      }
+                    }}
                   >
-                    {item.label}
-                  </a>
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      size={11}
+                      strokeWidth={1.7}
+                      className="aotms-navbar__chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
                 );
               })}
             </nav>
@@ -171,13 +248,16 @@ export function Navbar() {
                 aria-label={`Wishlist (${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'})`}
                 aria-expanded={activeDrawer === 'wishlist'}
                 title="Wishlist"
-                onClick={openWishlist}
+                onClick={() => {
+                  closeMegaMenu();
+                  openWishlist();
+                }}
               >
                 <Heart
                   size={18}
                   strokeWidth={1.6}
-                  fill={wishlistCount > 0 ? (overDark ? '#D9BF78' : '#C5A34A') : 'none'}
-                  color={wishlistCount > 0 ? (overDark ? '#FFFCF5' : '#7A5C30') : 'currentColor'}
+                  fill={wishlistCount > 0 ? (overDark && !activeCategory ? '#D9BF78' : '#C5A34A') : 'none'}
+                  color={wishlistCount > 0 ? (overDark && !activeCategory ? '#FFFCF5' : '#7A5C30') : 'currentColor'}
                   aria-hidden="true"
                 />
                 {wishlistCount > 0 && (
@@ -193,7 +273,10 @@ export function Navbar() {
                 aria-label={`Shopping bag (${bagCount} ${bagCount === 1 ? 'item' : 'items'})`}
                 aria-expanded={activeDrawer === 'bag'}
                 title="Shopping bag"
-                onClick={openBag}
+                onClick={() => {
+                  closeMegaMenu();
+                  openBag();
+                }}
               >
                 <ShoppingBag size={18} strokeWidth={1.6} aria-hidden="true" />
                 {bagCount > 0 && (
@@ -208,6 +291,7 @@ export function Navbar() {
                 size="sm"
                 href="#footer"
                 className="aotms-navbar__store-cta"
+                onClick={closeMegaMenu}
               >
                 Visit the Store
               </Button>
@@ -226,6 +310,15 @@ export function Navbar() {
             </div>
           </div>
         </Container>
+
+        <MegaMenu
+          category={activeCategory}
+          activeGroupId={activeGroupId}
+          onSelectGroup={setActiveGroupId}
+          onClose={closeMegaMenu}
+          onMouseEnter={cancelCloseTimer}
+          onMouseLeave={scheduleCloseMegaMenu}
+        />
       </motion.header>
 
       {drawerOpen && (
@@ -260,18 +353,72 @@ export function Navbar() {
               </button>
             </div>
 
-            <nav className="aotms-drawer__nav" aria-label="Mobile Showroom Navigation">
-              {HERO_NAV_LINKS.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="aotms-drawer__link"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <span>{item.label}</span>
-                  <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
-                </a>
-              ))}
+            <nav className="aotms-drawer__nav" aria-label="Mobile Women's Navigation">
+              {MEGA_MENU_NAV.map((item) => {
+                if (!item.groups?.length) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      className="aotms-drawer__link"
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  );
+                }
+
+                const isExpanded = expandedMobileId === item.id;
+                return (
+                  <div key={item.id} className="aotms-drawer__accordion">
+                    <button
+                      type="button"
+                      className="aotms-drawer__acc-trigger"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedMobileId((prev) => (prev === item.id ? null : item.id))
+                      }
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        size={16}
+                        strokeWidth={1.5}
+                        style={{
+                          transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease',
+                        }}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <div className="aotms-drawer__acc-panel">
+                        {item.groups.map((group) => (
+                          <div key={group.id}>
+                            <div className="aotms-drawer__sub-title">{group.title}</div>
+                            <div className="aotms-drawer__sub-list">
+                              {group.cards.map((card) => (
+                                <button
+                                  key={card.id}
+                                  type="button"
+                                  className="aotms-drawer__sub-chip"
+                                  onClick={() => {
+                                    setDrawerOpen(false);
+                                    navigateToCollection(card.target);
+                                  }}
+                                >
+                                  {card.title}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </nav>
 
             <GoldDivider variant="line" align="center" />

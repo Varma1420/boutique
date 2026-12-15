@@ -122,7 +122,7 @@ export function SilkCurtains({
       <div ref={introRef} className="aotms-curtain-intro">
         <span className="aotms-curtain-intro__top-line" />
         <span className="aotms-curtain-intro__brand">AOTMS</span>
-        <span className="aotms-curtain-intro__sub">Kanchipuram Silk Atelier</span>
+        <span className="aotms-curtain-intro__sub">Indian Women&apos;s Couture House</span>
         <span className="aotms-curtain-intro__rule" />
         <div className="aotms-curtain-intro__cue">
           <span className="aotms-curtain-intro__cue-text">SCROLL TO ENTER</span>

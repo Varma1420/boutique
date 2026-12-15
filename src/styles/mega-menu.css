@@ -1,0 +1,277 @@
+/* ==========================================================================
+   AOTMS — Women's Fashion Editorial Mega Menu
+   Royal Ivory (#FFFEFA / #F8F3E8), Champagne (#F7F1E3) & Antique Gold (#D4AF37)
+   ========================================================================== */
+
+.aotms-mega {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 118;
+  background-color: #fffefa;
+  color: var(--palette-charcoal);
+  border-top: 1px solid rgba(212, 175, 55, 0.34);
+  border-bottom: 1px solid rgba(197, 163, 74, 0.48);
+  box-shadow:
+    0 24px 56px -18px rgba(41, 37, 31, 0.18),
+    0 6px 18px -8px rgba(41, 37, 31, 0.08);
+}
+
+.aotms-mega__inner {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  max-width: 1420px;
+  margin-inline: auto;
+  min-height: 300px;
+  max-height: min(72vh, 560px);
+}
+
+/* Left Category Navigation Sidebar */
+.aotms-mega__sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 1.5rem 1.25rem;
+  background: linear-gradient(180deg, #f7f1e3 0%, #f3ebda 100%);
+  border-right: 1px solid rgba(197, 163, 74, 0.28);
+}
+
+.aotms-mega__group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.aotms-mega__group-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.85rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--palette-charcoal-soft);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-silk),
+    color var(--duration-fast) var(--ease-silk),
+    border-color var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-mega__group-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background-color: #c5a34a;
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity var(--duration-fast) var(--ease-silk),
+    transform var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-mega__group-btn:hover,
+.aotms-mega__group-btn--active {
+  background-color: #fffefa;
+  border-color: rgba(197, 163, 74, 0.38);
+  color: var(--palette-charcoal);
+}
+
+.aotms-mega__group-btn--active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.aotms-mega__sidebar-footer {
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(197, 163, 74, 0.24);
+}
+
+.aotms-mega__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--palette-gold-deep);
+  background: transparent;
+  border: none;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-mega__view-all:hover {
+  color: var(--palette-charcoal);
+}
+
+/* Right Collection Cards Stage */
+.aotms-mega__content {
+  padding: 1.5rem 2rem 1.75rem;
+  overflow-y: auto;
+  background-color: #fffefa;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 163, 74, 0.45) #f7f1e3;
+}
+
+.aotms-mega__content-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(197, 163, 74, 0.22);
+}
+
+.aotms-mega__content-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--palette-charcoal);
+}
+
+.aotms-mega__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+@media (min-width: 1280px) {
+  .aotms-mega__grid--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.aotms-mega__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.aotms-mega__card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background-color: #f7f1e3;
+  border: 1px solid rgba(197, 163, 74, 0.28);
+  transition:
+    border-color var(--duration-base) var(--ease-silk),
+    box-shadow var(--duration-base) var(--ease-silk);
+}
+
+.aotms-mega__card:hover .aotms-mega__card-media {
+  border-color: #d4af37;
+  box-shadow: 0 12px 24px -12px rgba(41, 37, 31, 0.2);
+}
+
+.aotms-mega__card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-editorial);
+}
+
+.aotms-mega__card:hover .aotms-mega__card-img {
+  transform: scale(1.05);
+}
+
+.aotms-mega__card-title {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--palette-charcoal);
+  transition: color var(--duration-fast) var(--ease-silk);
+}
+
+.aotms-mega__card:hover .aotms-mega__card-title {
+  color: var(--palette-gold-deep);
+}
+
+/* Mobile Accordion Inside Navigation Drawer */
+.aotms-drawer__accordion {
+  border-bottom: var(--border-gold-subtle);
+}
+
+.aotms-drawer__acc-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-1);
+  background: transparent;
+  border: none;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--text-heading);
+  cursor: pointer;
+  text-align: left;
+}
+
+.aotms-drawer__acc-panel {
+  padding: 0 0 var(--space-3) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.aotms-drawer__sub-title {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--palette-gold-deep);
+  margin-bottom: 0.35rem;
+}
+
+.aotms-drawer__sub-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.aotms-drawer__sub-chip {
+  padding: 0.35rem 0.65rem;
+  background-color: #f7f1e3;
+  border: 1px solid rgba(197, 163, 74, 0.36);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--palette-charcoal);
+  cursor: pointer;
+}
+
+.aotms-drawer__sub-chip:hover {
+  border-color: #c5a34a;
+  background-color: #efe5cf;
+}

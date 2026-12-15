@@ -8,6 +8,14 @@ import '@/styles/pricing.css';
 
 const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 
+export interface AtelierCardVisual {
+  readonly toneLabel: string;
+  readonly bgGradient: string;
+  readonly accentHex: string;
+  readonly crestTitle: string;
+  readonly craftLine: string;
+}
+
 export interface ProductDetailModalItem {
   readonly id: string;
   readonly name: string;
@@ -16,6 +24,7 @@ export interface ProductDetailModalItem {
   readonly imageWidth: number;
   readonly imageHeight: number;
   readonly aspectRatio: '3/2' | '2/3';
+  readonly atelierCard?: AtelierCardVisual;
   readonly colourTone?: string;
   readonly detailNote?: string;
   readonly sectionHref: string;
@@ -142,13 +151,35 @@ export function ProductDetailModal({ item, onClose }: ProductDetailModalProps) {
                     : 'aotms-prod-modal__media--2-3',
                 ].join(' ')}
               >
-                <img
-                  src={item.imageSrc}
-                  alt={item.name}
-                  width={item.imageWidth}
-                  height={item.imageHeight}
-                  className="aotms-prod-modal__img"
-                />
+                {item.atelierCard ? (
+                  <div
+                    className="aotms-prod-modal__plaque"
+                    style={{
+                      background: item.atelierCard.bgGradient,
+                      color: item.atelierCard.accentHex,
+                    }}
+                  >
+                    <span className="aotms-prod-modal__plaque-eyebrow">AOTMS Atelier Vault</span>
+                    <span className="aotms-prod-modal__plaque-ornament" aria-hidden="true">
+                      &#10022;
+                    </span>
+                    <strong className="aotms-prod-modal__plaque-title">
+                      {item.atelierCard.crestTitle}
+                    </strong>
+                    <span className="aotms-prod-modal__plaque-tone">
+                      {item.atelierCard.toneLabel}
+                    </span>
+                    <p className="aotms-prod-modal__plaque-craft">{item.atelierCard.craftLine}</p>
+                  </div>
+                ) : (
+                  <img
+                    src={item.imageSrc}
+                    alt={item.name}
+                    width={item.imageWidth}
+                    height={item.imageHeight}
+                    className="aotms-prod-modal__img"
+                  />
+                )}
               </div>
 
               <div className="aotms-prod-modal__info">

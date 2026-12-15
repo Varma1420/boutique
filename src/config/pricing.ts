@@ -16,7 +16,13 @@ export type PricingSection =
   | 'Try the Look'
   | 'Pick a Silk'
   | 'The Rack & Rack Detail'
-  | 'Bridal Collection';
+  | 'Bridal Collection'
+  | 'South Indian Collection'
+  | 'North Indian Collection'
+  | 'Lehenga Collection'
+  | 'Bridal Showcase'
+  | 'Ethnic & Contemporary'
+  | 'Jewellery & Accessories';
 
 export type ProductAvailability =
   | 'unconfirmed'
@@ -274,6 +280,142 @@ const RAW_PRICING_ENTRIES: readonly ProductPriceEntry[] = [
     availability: 'unconfirmed',
     priceStatus: 'price_on_request',
   },
+
+  /* South Indian Collection */
+  ...[
+    ['si-kanchipuram-emerald', 'Kanchipuram Emerald Zari Silk'],
+    ['si-mysore-teal', 'Peacock Teal Mysore Silk'],
+    ['si-uppada-rosegold', 'Rose-Gold Uppada Jamdani Silk'],
+    ['si-gadwal-maroon', 'Maroon Temple Gadwal Silk'],
+    ['si-dharmavaram-mustard', 'Mustard Gold Dharmavaram Silk'],
+    ['si-pochampally-blue', 'Royal Blue Pochampally Ikat'],
+    ['si-half-saree-ivory', 'Ivory & Emerald Langa Voni'],
+    ['si-bridal-purple', 'Royal Purple South Indian Bridal'],
+    ['si-banarasi-heirloom', 'Antique Gold & Crimson Banarasi Silk'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'South Indian Collection' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
+
+  /* North Indian Collection */
+  ...[
+    ['ni-banarasi-crimson', 'Crimson Kadwa Banarasi Silk'],
+    ['ni-punjabi-salwar', 'Mustard Phulkari Punjabi Salwar Suit'],
+    ['ni-patiala-mustard', 'Rani & Mustard Patiala Suit'],
+    ['ni-anarkali-ivory', 'Lucknowi Chikankari Anarkali Suit'],
+    ['ni-sharara-emerald', 'Emerald Gota Patti Sharara Set'],
+    ['ni-gharara-rose', 'Dusty Rose Zardozi Gharara Set'],
+    ['ni-chikankari-pearl', 'Ivory Pearl Chikankari Suit'],
+    ['ni-bandhani-coral', 'Blush Coral Bandhani Organza Saree'],
+    ['ni-salwar-kameez-royal', 'Champagne Zari Salwar Kameez'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'North Indian Collection' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
+
+  /* Lehenga Collection */
+  ...[
+    ['leh-traditional-red-bridal', 'Traditional Red Zardozi Bridal Lehenga'],
+    ['leh-maroon-velvet-bridal', 'Wine Maroon Velvet Bridal Lehenga'],
+    ['leh-zardozi-embroidered', 'Crimson & Rust Zardozi Bridal Lehenga'],
+    ['leh-pastel-blush-bridal', 'Pastel Blush & Ivory Bridal Lehenga'],
+    ['leh-antique-gold-reception', 'Antique Gold Zardozi Reception Lehenga'],
+    ['leh-rani-pink-designer', 'Rani Pink Scalloped Designer Lehenga'],
+    ['leh-floral-organza', 'Rose & Mauve Floral Organza Lehenga'],
+    ['leh-peacock-teal-designer', 'Peacock Teal Multicolour Embroidered Lehenga'],
+    ['leh-contemporary-blue-cape', 'Powder Blue & Rose Contemporary Cape Lehenga'],
+    ['leh-gold-tissue-festive', 'Burnished Gold Tissue Silk Festive Lehenga'],
+    ['leh-heritage-panelled', 'Rust & Teal Heritage Panelled Lehenga'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'Lehenga Collection' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
+
+  /* Bridal Showcase */
+  ...[
+    ['br-south-indian-saree', 'South Indian Bridal Kanchipuram'],
+    ['br-north-indian-lehenga', 'North Indian Crimson Bridal Lehenga'],
+    ['br-wedding-gown', 'Champagne Ivory Bridal Gown'],
+    ['br-engagement-outfit', 'Blush Ivory Engagement Ensemble'],
+    ['br-reception-wear', 'Emerald Zari Reception Couture'],
+    ['br-haldi-outfit', 'Mustard & Crimson Haldi Ensemble'],
+    ['br-mehendi-outfit', 'Gota Patti Emerald Mehendi Set'],
+    ['br-bridesmaid-edit', 'Rose & Ivory Bridesmaid Edit'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'Bridal Showcase' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
+
+  /* Ethnic & Contemporary */
+  ...[
+    ['ec-kurta-champagne', 'Champagne Zari Kurta Set'],
+    ['ec-palazzo-ivory', 'Ivory Silk Palazzo Set'],
+    ['ec-straight-cut', 'Heritage Straight-Cut Silk Suit'],
+    ['ec-anarkali-dress', 'Chikankari Floor-Length Anarkali'],
+    ['ec-sharara-festive', 'Emerald Festive Sharara Set'],
+    ['ec-gharara-heritage', 'Dusty Rose Zardozi Gharara Set'],
+    ['ec-indo-western', 'Champagne Draped Indo-Western'],
+    ['ec-cape-ensemble', 'Ivory Gold Contemporary Cape'],
+    ['ec-evening-gown', 'Pastel Rose Evening Couture Gown'],
+    ['ec-festive-wear', 'Phulkari Silk Festive Ensemble'],
+    ['ec-contemporary-drape-blue', 'Sapphire Pre-Draped Contemporary Gown'],
+    ['ec-party-wear-emerald', 'Emerald & Gold Party Couture Edit'],
+    ['ec-wedding-gown-ivory', 'Ivory Pearl Reception Wedding Gown'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'Ethnic & Contemporary' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
+
+  /* Jewellery & Accessories */
+  ...[
+    ['ja-temple-jewellery', 'Kemp Lakshmi Temple Jewellery Set'],
+    ['ja-antique-gold-necklaces', 'Heritage Ruby & Emerald Antique Gold Necklace'],
+    ['ja-kundan-polki', 'Royal Kundan & Polki Bridal Choker Set'],
+    ['ja-long-haram', 'Emerald Bead & Temple Lakshmi Long Haram'],
+    ['ja-nakshi-jewellery', 'Sculpted Nakshi Temple Gold Kadas'],
+    ['ja-rajwadi-bangles', 'Rajwadi Kundan & Elephant Bridal Bangle Stack'],
+    ['ja-floral-kadas', '22K Floral Embossed Gold Screw Kadas'],
+    ['ja-filigree-jhumkas', 'Heritage Gold Filigree Bell Jhumkas'],
+    ['ja-tiered-jhumkas', 'Three-Tier Antique Gold Chain Jhumkas'],
+    ['ja-chandbali-earrings', 'Kundan & Cascading Pearl Chandbali Earrings'],
+    ['ja-peacock-earrings', '22K Gold Peacock Tassel Drop Earrings'],
+    ['ja-potli-bags', 'Antique Gold Brocade Silk Potli'],
+    ['ja-bridal-clutches', 'Ruby Maroon Silk Bridal Clutch'],
+    ['ja-dupattas', 'Sapphire Zari Woven Silk Dupatta'],
+  ].map(([id, name]) => ({
+    id,
+    name,
+    section: 'Jewellery & Accessories' as const,
+    sellingPriceInr: null,
+    originalPriceInr: null,
+    availability: 'unconfirmed' as const,
+    priceStatus: 'price_on_request' as const,
+  })),
 ];
 
 export const PRODUCT_PRICING_LIST: readonly ProductPriceEntry[] = RAW_PRICING_ENTRIES;

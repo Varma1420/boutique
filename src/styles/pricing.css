@@ -205,6 +205,55 @@
   object-position: center center;
 }
 
+.aotms-prod-modal__plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.7rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.75rem;
+  border: 1px solid rgba(232, 217, 168, 0.45);
+}
+
+.aotms-prod-modal__plaque-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.aotms-prod-modal__plaque-ornament {
+  font-size: 1.35rem;
+  opacity: 0.9;
+}
+
+.aotms-prod-modal__plaque-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.aotms-prod-modal__plaque-tone {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+.aotms-prod-modal__plaque-craft {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  opacity: 0.85;
+  max-width: 26ch;
+}
+
 .aotms-prod-modal__info {
   display: flex;
   flex-direction: column;

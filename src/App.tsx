@@ -1,15 +1,9 @@
 import { useState } from 'react';
 import { BoutiqueStoreProvider } from '@/context/BoutiqueStoreContext';
+import { CatalogNavigationProvider } from '@/context/CatalogNavigationContext';
 import { Footer, ShowroomLayout } from '@/components/layout';
-import { HeroSection } from '@/components/hero';
-import { SixMoodsSection } from '@/components/six-moods';
-import { TryTheLookSection } from '@/components/try-the-look';
-import { PickASilkSection } from '@/components/pick-a-silk';
-import { RACK_SAREE_ITEMS, TheRackSection } from '@/components/the-rack';
-import { RackDetailSection } from '@/components/rack-detail';
-import { MuseFilmSection } from '@/components/muse-film';
-import { MuseReelsSection } from '@/components/muse-reels';
-import { BridalSection } from '@/components/bridal';
+import { EditorialCollectionsExperience } from '@/components/editorial';
+import { RACK_SAREE_ITEMS } from '@/components/the-rack';
 import { prefersReducedMotion } from '@/lib/gsap';
 
 function scrollToSection(id: string) {
@@ -21,7 +15,7 @@ function scrollToSection(id: string) {
   });
 }
 
-export function App() {
+function AotmsShowroomContent() {
   const [selectedRackId, setSelectedRackId] = useState<string>(RACK_SAREE_ITEMS[0].id);
 
   const selectedRackItem =
@@ -37,28 +31,25 @@ export function App() {
   };
 
   return (
+    <ShowroomLayout flushTop>
+      <EditorialCollectionsExperience
+        selectedRackId={selectedRackId}
+        selectedRackItem={selectedRackItem}
+        onSelectRack={setSelectedRackId}
+        onInspectDetail={handleInspectDetail}
+        onBackToRack={handleBackToRack}
+      />
+      <Footer />
+    </ShowroomLayout>
+  );
+}
+
+export function App() {
+  return (
     <BoutiqueStoreProvider>
-      <ShowroomLayout flushTop>
-        <HeroSection />
-        <SixMoodsSection />
-        <TryTheLookSection />
-        <PickASilkSection />
-        <TheRackSection
-          selectedId={selectedRackId}
-          onSelect={setSelectedRackId}
-          onInspectDetail={handleInspectDetail}
-        />
-        <RackDetailSection
-          items={RACK_SAREE_ITEMS}
-          selectedItem={selectedRackItem}
-          onSelect={setSelectedRackId}
-          onBackToRack={handleBackToRack}
-        />
-        <MuseFilmSection />
-        <MuseReelsSection />
-        <BridalSection />
-        <Footer />
-      </ShowroomLayout>
+      <CatalogNavigationProvider>
+        <AotmsShowroomContent />
+      </CatalogNavigationProvider>
     </BoutiqueStoreProvider>
   );
 }

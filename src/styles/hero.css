@@ -1,162 +1,117 @@
 /* ==========================================================================
-   AOTMS Hero Section, Royal Ivory Silk Curtains & Infinite Gold Ticker
+   AOTMS Brand-First Luxury Showroom Curtain Hero & Manifesto Band
+   Royal White (#FFFFFF), Royal Ivory (#FFFEFA), Champagne (#F7F1E3),
+   Antique Gold (#D4AF37 / #B89B5E) & Warm Charcoal (#29251F)
    ========================================================================== */
 
 .aotms-hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: 100svh;
   width: 100%;
   overflow: hidden;
-  background-color: var(--bg-ivory);
+  background-color: #fffefa;
 }
 
-/* Background Showroom Photography Layer */
+/* Full-Bleed Showroom & Editorial Photography Layer */
 .aotms-hero__media-wrap {
   position: absolute;
-  inset: -4% 0;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  will-change: transform;
+  overflow: hidden;
 }
 
 .aotms-hero__media {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 72% 28%;
+  object-position: 62% 24%;
   transform-origin: center center;
   will-change: transform;
 }
 
-@media (min-width: 768px) {
-  .aotms-hero__media {
-    object-position: 64% center;
-  }
-}
-
-/* Luminous Royal White & Ivory Veil — Keeps showroom richly visible while ensuring crisp contrast */
+/* Light focused contrast halo so showroom sarees & chandeliers shine vividly */
 .aotms-hero__veil {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(248, 243, 232, 0.4) 0%,
-    rgba(248, 243, 232, 0.06) 32%,
-    rgba(232, 221, 200, 0.86) 64%,
-    rgba(248, 243, 232, 0.96) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse at 50% 66%,
+      rgba(255, 254, 250, 0.72) 0%,
+      rgba(255, 254, 250, 0.42) 30%,
+      rgba(255, 254, 250, 0.06) 54%,
+      rgba(255, 254, 250, 0) 76%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(23, 76, 60, 0.12) 0%,
+      rgba(255, 254, 250, 0) 20%,
+      rgba(255, 254, 250, 0) 80%,
+      rgba(255, 254, 250, 0.54) 100%
+    );
 }
 
-@media (min-width: 768px) {
-  .aotms-hero__veil {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(248, 243, 232, 0.42) 0%,
-        rgba(248, 243, 232, 0) 22%
-      ),
-      linear-gradient(
-        96deg,
-        rgba(248, 243, 232, 0.94) 0%,
-        rgba(248, 243, 232, 0.82) 30%,
-        rgba(232, 221, 200, 0.45) 52%,
-        rgba(248, 243, 232, 0.05) 74%,
-        rgba(248, 243, 232, 0) 100%
-      );
-  }
-}
-
-/* Delicate Architectural Gold Framing Line on Wide Viewports */
+/* Subtle Architectural Gold Perimeter Line */
 .aotms-hero__frame-accent {
   display: none;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   .aotms-hero__frame-accent {
     display: block;
     position: absolute;
-    inset: 92px 2.25rem 72px;
+    inset: calc(var(--nav-height, 80px) + 1.25rem) clamp(1.5rem, 3vw, 2.75rem) 1.5rem;
     z-index: 2;
     pointer-events: none;
-    border-top: 1px solid rgba(212, 175, 55, 0.22);
-    border-left: 1px solid rgba(212, 175, 55, 0.26);
+    border: 1px solid rgba(212, 175, 55, 0.28);
   }
 }
 
-/* Editorial Content Stage */
+/* Minimal Centered Editorial Composition */
 .aotms-hero__stage {
   position: relative;
   z-index: 4;
-  flex: 1 0 auto;
-  display: flex;
-  align-items: flex-end;
-  padding-top: calc(70px + 3rem);
-  padding-bottom: clamp(2.5rem, 6vh, 4.5rem);
-}
-
-@media (min-width: 768px) {
-  .aotms-hero__stage {
-    align-items: center;
-    padding-top: calc(76px + 2.5rem);
-    padding-bottom: clamp(3rem, 7vh, 5rem);
-  }
-}
-
-@media (max-width: 639px) {
-  .aotms-hero__stage {
-    padding-top: calc(60px + 1.5rem);
-    padding-bottom: 1.5rem;
-  }
-
-  .aotms-hero__content {
-    gap: var(--space-4);
-  }
-
-  .aotms-hero__headline {
-    font-size: clamp(2.2rem, 9.2vw, 3rem);
-  }
-
-  .aotms-hero__actions .aotms-btn {
-    min-height: 48px;
-    padding: 0.78rem 1.35rem;
-  }
-
-  .aotms-curtain-intro {
-    padding: 4.5rem 1.25rem 2rem;
-  }
+  width: 100%;
+  padding-top: calc(var(--nav-height, 80px) + 2rem);
+  padding-bottom: clamp(3rem, 7vh, 5.25rem);
 }
 
 .aotms-hero__content {
   width: 100%;
-  max-width: 620px;
+  max-width: 720px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-5);
+  align-items: center;
+  text-align: center;
+  gap: clamp(0.85rem, 2vh, 1.35rem);
 }
 
 .aotms-hero__eyebrow-row {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .aotms-hero__eyebrow-rule {
-  width: 32px;
+  width: clamp(18px, 3vw, 34px);
   height: 1px;
-  background-color: var(--accent-gold);
+  background-color: #d4af37;
 }
 
 .aotms-hero__headline {
-  font-size: clamp(2.75rem, 7.5vw, 5.75rem);
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 6.4vw, 5.15rem);
+  font-weight: 500;
   line-height: 1.02;
   letter-spacing: var(--tracking-tight);
-  color: var(--text-heading);
+  color: #29251f;
 }
 
 .aotms-hero__headline-accent {
@@ -167,106 +122,69 @@
 
 .aotms-hero__divider {
   width: 100%;
-  max-width: 240px;
+  max-width: 180px;
 }
 
 .aotms-hero__description {
-  max-width: 48ch;
-  color: var(--text-heading);
+  max-width: 46ch;
+  color: #29251f;
   font-weight: 400;
 }
 
-/* CTA Group — Curved Luxury Boutique Buttons (14px radius) */
+/* Single Primary Editorial CTA Button */
 .aotms-hero__actions {
+  margin-top: 0.45rem;
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  justify-content: center;
 }
 
-.aotms-hero__actions .aotms-btn {
-  width: 100%;
-  min-height: 52px;
-  padding: 0.92rem 2rem;
-  border-radius: 14px;
+.aotms-hero__explore-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 50px;
+  padding: 0.85rem 2.35rem;
+  background-color: #174c3c;
+  border: 1px solid #d4af37;
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #fffefa;
+  cursor: pointer;
+  box-shadow:
+    0 14px 30px -12px rgba(16, 55, 43, 0.45),
+    inset 0 1px 0 rgba(232, 217, 168, 0.25);
   transition:
-    transform var(--duration-base) var(--ease-silk),
-    background var(--duration-base) var(--ease-silk),
-    background-color var(--duration-base) var(--ease-silk),
-    border-color var(--duration-base) var(--ease-silk),
-    box-shadow var(--duration-base) var(--ease-silk),
-    color var(--duration-base) var(--ease-silk);
+    background-color 0.35s var(--ease-silk),
+    border-color 0.35s var(--ease-silk),
+    color 0.35s var(--ease-silk),
+    transform 0.35s var(--ease-silk),
+    box-shadow 0.35s var(--ease-silk);
 }
 
-.aotms-hero__cta-primary {
-  background: linear-gradient(135deg, #d9bf78 0%, #c5a34a 52%, #b58b48 100%);
-  border-color: rgba(181, 139, 72, 0.9);
-  color: var(--palette-charcoal-deep);
-  box-shadow:
-    0 12px 26px -12px rgba(181, 139, 72, 0.52),
-    inset 0 1px 0 rgba(248, 243, 232, 0.45);
-}
-
-.aotms-hero__cta-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #c5a34a 0%, #b58b48 52%, #967035 100%);
-  border-color: var(--accent-gold-hover);
-  color: var(--palette-ivory);
+.aotms-hero__explore-btn:hover {
+  background-color: #d4af37;
+  border-color: #b89b5e;
+  color: #1e1914;
   transform: translateY(-2px);
-  box-shadow:
-    0 16px 32px -12px rgba(181, 139, 72, 0.65),
-    inset 0 1px 0 rgba(248, 243, 232, 0.45);
-}
-
-.aotms-hero__cta-primary:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.aotms-hero__cta-secondary {
-  background-color: rgba(248, 243, 232, 0.92);
-  border-color: rgba(197, 163, 74, 0.78);
-  color: var(--text-heading);
-  box-shadow: 0 10px 24px -12px rgba(41, 37, 31, 0.14);
-}
-
-.aotms-hero__cta-secondary:hover:not(:disabled) {
-  background-color: var(--bg-champagne);
-  border-color: var(--accent-gold-hover);
-  color: var(--text-heading);
-  transform: translateY(-2px);
-  box-shadow: 0 16px 30px -12px rgba(41, 37, 31, 0.18);
-}
-
-.aotms-hero__cta-secondary:active:not(:disabled) {
-  transform: translateY(0);
+  box-shadow: 0 16px 34px -12px rgba(212, 175, 55, 0.55);
 }
 
 .aotms-hero__btn-arrow {
   display: inline-flex;
-  transition: transform var(--duration-base) var(--ease-silk);
+  transition: transform 0.32s var(--ease-silk);
 }
 
-.aotms-btn:hover .aotms-hero__btn-arrow {
+.aotms-hero__explore-btn:hover .aotms-hero__btn-arrow {
   transform: translateX(4px);
 }
 
-@media (min-width: 640px) {
-  .aotms-hero__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: auto;
-    gap: var(--space-4);
-  }
-
-  .aotms-hero__actions .aotms-btn {
-    width: auto;
-  }
-}
-
 /* ==========================================================================
-   Royal Ivory & Champagne Silk Curtains Overlay
+   Royal Ivory & Champagne Silk Curtains Overlay (GSAP ScrollTrigger Reveal)
    ========================================================================== */
 
 .aotms-curtains {
@@ -309,7 +227,6 @@
     -12px 0 36px -8px rgba(41, 37, 31, 0.14);
 }
 
-/* Realistic Multi-Frequency Vertical Silk Folds */
 .aotms-curtain__folds {
   position: absolute;
   inset: 0;
@@ -334,7 +251,6 @@
   opacity: 0.96;
 }
 
-/* Soft Specular Champagne-Silk Reflection Sweep */
 .aotms-curtain__sheen {
   position: absolute;
   inset: -10% -25%;
@@ -349,7 +265,6 @@
   will-change: transform;
 }
 
-/* Subtle Mulberry Silk Cross-Weave Micro Texture */
 .aotms-curtain__weave {
   position: absolute;
   inset: 0;
@@ -362,7 +277,6 @@
   opacity: 0.85;
 }
 
-/* Embroidered Antique-Gold Inner Zari Borders Along Center Seam */
 .aotms-curtain__zari-border {
   position: absolute;
   top: 0;
@@ -394,7 +308,7 @@
   height: 100%;
 }
 
-/* Center Closed-Curtain Branding & Scroll Cue */
+/* Closed-Curtain Center Branding & Scroll Cue */
 .aotms-curtain-intro {
   position: absolute;
   inset: 0;
@@ -407,9 +321,9 @@
   padding: 5.5rem 1.5rem 2.5rem;
   background: radial-gradient(
     circle at center,
-    rgba(255, 254, 250, 0.82) 0%,
-    rgba(255, 254, 250, 0.42) 26%,
-    rgba(255, 254, 250, 0) 56%
+    rgba(255, 254, 250, 0.86) 0%,
+    rgba(255, 254, 250, 0.45) 28%,
+    rgba(255, 254, 250, 0) 58%
   );
 }
 
@@ -417,7 +331,7 @@
   width: 1px;
   height: clamp(24px, 4vh, 42px);
   margin-bottom: var(--space-4);
-  background: linear-gradient(180deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.8) 100%);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.85) 100%);
 }
 
 .aotms-curtain-intro__brand {
@@ -428,7 +342,7 @@
   letter-spacing: 0.34em;
   text-indent: 0.34em;
   text-transform: uppercase;
-  color: var(--text-heading);
+  color: #29251f;
 }
 
 .aotms-curtain-intro__sub {
@@ -467,13 +381,13 @@
   letter-spacing: 0.32em;
   text-indent: 0.32em;
   text-transform: uppercase;
-  color: var(--text-heading);
+  color: #29251f;
 }
 
 .aotms-curtain-intro__cue-line {
   width: 1px;
   height: 30px;
-  background: linear-gradient(180deg, var(--accent-gold) 0%, rgba(212, 175, 55, 0) 100%);
+  background: linear-gradient(180deg, #d4af37 0%, rgba(212, 175, 55, 0) 100%);
   transform-origin: top center;
   animation: aotms-cue-breathe 2.2s var(--ease-silk) infinite;
 }
@@ -491,75 +405,121 @@
 }
 
 /* ==========================================================================
-   Infinite Horizontal Gold Ticker
+   Deep Emerald & Antique Gold House Manifesto Band (Below Hero on Home)
    ========================================================================== */
 
-.aotms-ticker {
+.aotms-home-manifesto {
   position: relative;
-  z-index: 4;
-  width: 100%;
-  overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    rgba(248, 243, 232, 0.96) 0%,
-    rgba(232, 221, 200, 0.98) 50%,
-    rgba(248, 243, 232, 0.96) 100%
-  );
-  border-top: 1px solid rgba(197, 163, 74, 0.56);
-  border-bottom: 1px solid rgba(197, 163, 74, 0.44);
-  padding-block: 0.85rem;
+  background-color: #174c3c;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, #1e5d4a 0%, #174c3c 54%, #10372b 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(212, 175, 55, 0.045) 0px,
+      rgba(212, 175, 55, 0.045) 1px,
+      transparent 1px,
+      transparent 24px
+    );
+  border-top: 1px solid rgba(212, 175, 55, 0.55);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.38);
+  padding-block: clamp(4.25rem, 8vw, 7rem);
+  text-align: center;
 }
 
-.aotms-ticker__track {
+.aotms-home-manifesto__inner {
   display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: aotms-ticker-scroll 34s linear infinite;
-}
-
-.aotms-ticker:hover .aotms-ticker__track,
-.aotms-ticker:focus-within .aotms-ticker__track {
-  animation-play-state: paused;
-}
-
-.aotms-ticker__group {
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-shrink: 0;
+  gap: 1.15rem;
 }
 
-.aotms-ticker__item {
+.aotms-home-manifesto__eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #e8d9a8;
+}
+
+.aotms-home-manifesto__quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2.35rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.38;
+  color: #fffefa;
+  max-width: 30ch;
+}
+
+.aotms-home-manifesto__divider {
+  width: 100%;
+  max-width: 190px;
+}
+
+.aotms-home-manifesto__sub {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: rgba(255, 254, 250, 0.85);
+  max-width: 52ch;
+}
+
+.aotms-home-manifesto__link {
   display: inline-flex;
   align-items: center;
-  gap: clamp(1.25rem, 2.5vw, 2.25rem);
-  padding-right: clamp(1.25rem, 2.5vw, 2.25rem);
-  white-space: nowrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.2rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #d4af37;
   font-family: var(--font-sans);
-  font-size: var(--text-micro);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--palette-gold-deep);
+  color: #e8d9a8;
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease-silk),
+    border-color 0.25s var(--ease-silk),
+    gap 0.25s var(--ease-silk);
 }
 
-.aotms-ticker__sep {
-  width: 1px;
-  height: 11px;
-  background-color: rgba(212, 175, 55, 0.65);
-  flex-shrink: 0;
+.aotms-home-manifesto__link:hover {
+  color: #fffefa;
+  border-color: #fffefa;
+  gap: 0.75rem;
 }
 
-@keyframes aotms-ticker-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
+@media (max-width: 639px) {
+  .aotms-hero__media {
+    object-position: 66% 22%;
   }
-  100% {
-    transform: translate3d(-50%, 0, 0);
+
+  .aotms-hero__stage {
+    padding-bottom: clamp(2.25rem, 6vh, 3.5rem);
+  }
+
+  .aotms-hero__headline {
+    font-size: clamp(2.15rem, 9.5vw, 3rem);
+  }
+
+  .aotms-hero__explore-btn {
+    width: 100%;
+    max-width: 310px;
+    padding-inline: 1.5rem;
+  }
+
+  .aotms-curtain-intro {
+    padding: 4.5rem 1.25rem 2rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aotms-curtains {
+  .aotms-curtains,
+  .aotms-curtain-viewport-layer {
     display: none !important;
   }
 
@@ -572,15 +532,37 @@
     animation: none !important;
   }
 
-  .aotms-ticker__track {
-    animation: none !important;
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3) var(--space-4);
+  .aotms-hero__explore-btn,
+  .aotms-hero__btn-arrow,
+  .aotms-home-manifesto__link {
+    transition: none !important;
   }
+}
 
-  .aotms-ticker__group[aria-hidden='true'] {
-    display: none;
+/* ==========================================================================
+   Scroll-Triggered Silk Curtain Viewport Layer & Pinned Collections Stage
+   ========================================================================== */
+
+.aotms-curtain-entrance {
+  position: relative;
+  width: 100%;
+  background-color: #fffefa;
+}
+
+.aotms-curtain-entrance__content {
+  padding-top: 60px;
+}
+
+@media (min-width: 1024px) {
+  .aotms-curtain-entrance__content {
+    padding-top: 70px;
   }
+}
+
+.aotms-curtain-viewport-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  overflow: hidden;
 }

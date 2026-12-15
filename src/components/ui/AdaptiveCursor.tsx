@@ -8,7 +8,7 @@ const ACTIVE_HTML_CLASS = 'aotms-cursor-active';
 
 const INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
 const DRAG_CONTAINER_SELECTOR =
-  '.aotms-rack__track, .aotms-pick__viewport, .aotms-reels__track';
+  '.aotms-rack__track, .aotms-pick__viewport, .aotms-reels__track, .aotms-cat-carousel__track';
 const NON_DRAG_CONTROL_SELECTOR = [
   '.aotms-rack__wish-btn',
   '.aotms-rack__bag-btn',
@@ -32,6 +32,9 @@ const PRODUCT_IMAGE_SELECTOR = [
   '.aotms-bridal__thumb-media',
   '.aotms-prod-modal__media',
   '.aotms-store-item__media',
+  '.aotms-cat-circle__media',
+  '.aotms-showcase-card__media',
+  '.aotms-mega__card-media',
 ].join(', ');
 const INTERACTIVE_SELECTOR =
   'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), label[for]';
@@ -1248,6 +1251,7 @@ export function AdaptiveCursor() {
     window.addEventListener('keydown', handleKeyDown, { passive: true });
     window.addEventListener('hashchange', handleNavigation, { passive: true });
     window.addEventListener('popstate', handleNavigation, { passive: true });
+    window.addEventListener('aotms:viewchange', handleNavigation);
     window.addEventListener('blur', hideCursor);
     window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('resize', handleResize, { passive: true });
@@ -1272,6 +1276,7 @@ export function AdaptiveCursor() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('hashchange', handleNavigation);
       window.removeEventListener('popstate', handleNavigation);
+      window.removeEventListener('aotms:viewchange', handleNavigation);
       window.removeEventListener('blur', hideCursor);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', handleResize);

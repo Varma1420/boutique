@@ -7,29 +7,29 @@
   /* ------------------------------------------------------------------------
      1. PRIMITIVE PALETTE TOKENS
      ------------------------------------------------------------------------ */
-  --palette-white: #f8f3e8; /* Royal Ivory frame surface */
-  --palette-ivory-white: #f8f3e8; /* Royal Ivory */
-  --palette-ivory: #f8f3e8; /* Royal Ivory */
-  --palette-royal-cream: #e9e0cf; /* Cream */
-  --palette-champagne: #e8ddc8; /* Warm Champagne */
-  --palette-soft-sand: #e8ddc8; /* Warm Champagne alias */
-  --palette-champagne-deep: #d7c5a2; /* Sand Beige */
+  --palette-white: #fffefa; /* Royal Ivory primary white surface */
+  --palette-ivory-white: #fffefa; /* Royal Ivory */
+  --palette-ivory: #fffefa; /* Royal Ivory */
+  --palette-royal-cream: #f7f1e3; /* Soft Champagne-Ivory transition */
+  --palette-champagne: #ede3d2; /* Approved Champagne */
+  --palette-soft-sand: #ede3d2; /* Champagne alias */
+  --palette-champagne-deep: #d7c5a2; /* Warm Beige */
 
   --palette-heritage-sage: #526653; /* Heritage Sage */
   --palette-sage-deep: #435544;
-  --palette-royal-emerald: #173f3a; /* Royal Emerald */
-  --palette-emerald-deep: #112f2b;
+  --palette-royal-emerald: #174c3c; /* Approved Deep Emerald */
+  --palette-emerald-deep: #10372b;
   --palette-muted-olive: #74734f;
-  --palette-silk-burgundy: #713b43; /* Silk Burgundy */
-  --palette-burgundy-deep: #5c2e35;
+  --palette-silk-burgundy: #7b263a; /* Approved Ruby Accent */
+  --palette-burgundy-deep: #5d1b2b;
 
-  --palette-gold-antique: #c5a34a; /* Antique Gold */
-  --palette-gold-soft: #d9bf78; /* Soft Gold highlight on dark */
-  --palette-warm-bronze: #b58b48; /* Warm Gold */
-  --palette-gold-royal: #b58b48; /* Warm Gold */
+  --palette-gold-antique: #d4af37; /* Approved Antique Gold */
+  --palette-gold-soft: #e8d9a8; /* Soft Gold highlight on dark */
+  --palette-warm-bronze: #b89b5e; /* Warm Gold */
+  --palette-gold-royal: #b89b5e; /* Warm Gold */
   --palette-gold-deep: #7d5d2c; /* WCAG AA accessible warm gold ink on light */
 
-  --palette-charcoal: #29251f; /* Warm Charcoal */
+  --palette-charcoal: #29251f; /* Approved Warm Charcoal */
   --palette-deep-brown: #45342d; /* Deep Brown */
   --palette-charcoal-soft: #45342d;
   --palette-charcoal-muted: #655349;
