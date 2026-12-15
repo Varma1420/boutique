@@ -13,6 +13,8 @@
   color: var(--palette-charcoal);
   border-top: 1px solid rgba(212, 175, 55, 0.34);
   border-bottom: 1px solid rgba(197, 163, 74, 0.48);
+  border-radius: 0 0 18px 18px;
+  overflow: hidden;
   box-shadow:
     0 24px 56px -18px rgba(41, 37, 31, 0.18),
     0 6px 18px -8px rgba(41, 37, 31, 0.08);
@@ -54,7 +56,7 @@
   padding: 0.55rem 0.85rem;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--radius-xs);
+  border-radius: 10px;
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 600;
@@ -178,7 +180,7 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: var(--radius-xs);
+  border-radius: 10px;
   background-color: #f7f1e3;
   border: 1px solid rgba(197, 163, 74, 0.28);
   transition:
@@ -261,10 +263,10 @@
 }
 
 .aotms-drawer__sub-chip {
-  padding: 0.35rem 0.65rem;
+  padding: 0.35rem 0.72rem;
   background-color: #f7f1e3;
   border: 1px solid rgba(197, 163, 74, 0.36);
-  border-radius: var(--radius-xs);
+  border-radius: 9999px;
   font-family: var(--font-sans);
   font-size: 0.72rem;
   color: var(--palette-charcoal);

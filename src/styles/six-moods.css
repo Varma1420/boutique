@@ -127,25 +127,18 @@
   color: var(--text-body);
 }
 
-/* Proportioned 3x2 Desktop / 2-Col Tablet & Mobile / 1-Col Narrow Fallback */
+/* Proportioned 3x2 Desktop / 2-Col Tablet & Mobile */
 .aotms-moods__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 0.65rem;
   max-width: 1020px;
   margin-inline: auto;
   margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
 }
 
-@media (max-width: 419px) {
-  .aotms-moods__grid {
-    max-width: 280px;
-  }
-}
-
 @media (min-width: 420px) {
   .aotms-moods__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 1rem;
   }
 }

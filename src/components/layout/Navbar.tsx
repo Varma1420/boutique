@@ -290,10 +290,14 @@ export function Navbar() {
                 variant="gold"
                 size="sm"
                 href="#footer"
+                aria-label="Visit the Store"
                 className="aotms-navbar__store-cta"
                 onClick={closeMegaMenu}
               >
-                Visit the Store
+                <span className="aotms-navbar__store-label--full">Visit the Store</span>
+                <span className="aotms-navbar__store-label--short" aria-hidden="true">
+                  Store
+                </span>
               </Button>
 
               <button
@@ -428,6 +432,7 @@ export function Navbar() {
               size="md"
               href="#footer"
               fullWidth
+              className="aotms-drawer__store-cta"
               onClick={() => setDrawerOpen(false)}
             >
               Visit the Store
